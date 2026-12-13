@@ -1,3 +1,5 @@
 .venv/
 .env
 *.pyc
+# FR3: cloned franka_description + generated fr3.urdf (see src/franka_scene.py)
+third_party/
