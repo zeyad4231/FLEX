@@ -72,7 +72,8 @@ def _body(shape, size, rgba, pos, mass=0.0):
 
 
 def build_scene(objects):
-    """objects: {name: (x, y)} on the table. Returns (robot_id, {name: body_id})."""
+    """objects: {name: (x, y) or (x, y, z)}; z = height of the object's bottom (0 = on the table,
+    > 0 = resting on another object). Returns (robot_id, {name: body_id})."""
     p.resetSimulation()
     p.setGravity(0, 0, -9.81)
     table = p.createMultiBody(0, p.createCollisionShape(p.GEOM_BOX, halfExtents=TABLE_HALF),
@@ -85,19 +86,24 @@ def build_scene(objects):
     assert len(arm) == 7, f"expected 7 arm joints, got {len(arm)}"
     for j, q in zip(arm, HOME):
         p.resetJointState(robot, j, q)
-    ids = {name: _body(*LOOK[name], (x, y, 0.0)) for name, (x, y) in objects.items()}
+    ids = {name: _body(*LOOK[name], (*pos, 0.0)[:3]) for name, pos in objects.items()}
     return robot, ids
 
 
-def snapshot(path, width=960, height=720):
+def render(width=960, height=720):
+    """Camera image of the current scene, as an (height, width, 3) uint8 array."""
     view = p.computeViewMatrix(cameraEyePosition=[1.55, -1.05, 0.95],
                                cameraTargetPosition=[0.4, 0.0, 0.2], cameraUpVector=[0, 0, 1])
     proj = p.computeProjectionMatrixFOV(fov=50, aspect=width / height, nearVal=0.05, farVal=5)
     _, _, rgba, _, _ = p.getCameraImage(width, height, view, proj, shadow=1,
                                         lightDirection=[1, -1, 2], renderer=p.ER_TINY_RENDERER)
+    return np.reshape(rgba, (height, width, 4))[:, :, :3].astype(np.uint8)
+
+
+def snapshot(path, width=960, height=720):
     import matplotlib.pyplot as plt
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    plt.imsave(path, np.reshape(rgba, (height, width, 4))[:, :, :3].astype(np.uint8))
+    plt.imsave(path, render(width, height))
 
 
 if __name__ == "__main__":
