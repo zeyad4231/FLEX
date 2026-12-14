@@ -146,7 +146,8 @@ def sample_layout(seed, max_tries=5000):
 def stage_env(layout, k):
     """Stage k (0-4) as an environment dict in the 2D format, for FLEX and get_objects_with_property.
     Object positions are [x, y, z] (m, robot base frame), as the Franka prompt describes."""
-    env = {"type": "frankarobot", "starts": [list(layout["start"])], "goals pos": [list(layout["goal"])]}
+    env = {"type": "frankarobot", "starts": [list(layout["start"])], "goals pos": [list(layout["goal"])],
+           "tabletop": 0.0}  # z of the table plane (robot base frame)
     for i, (name, pos) in enumerate(layout["stages"][k].items(), 1):
         env[f"objects{i} pos"] = [list(pos)]  # [x, y, z]; z = height of the object's bottom above the table
         env[f"objects{i} color"] = COLORS[name]

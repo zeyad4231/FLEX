@@ -4,6 +4,7 @@ A feature is a dict {"name": str, "code": str, "fn": callable(environment, traje
 flex_update() applies ADD -> GENERALIZE -> MASK to a feature list, given one
 language correction. Each step logs what it did so experiments can be inspected.
 """
+import json
 import re
 import sys
 import types
@@ -57,11 +58,14 @@ def _parse_code_answer(text):
 def generate_feature_code(feature_name, env, test_traj, max_tries=3):
     """Ask GPT to write the code for `feature_name`; retry with the error message
     if the code crashes. Returns a feature dict."""
-    base = P.GENERATE_CODE_2D.format(env=env_text(env), feature_name=feature_name,
-                                     example=P.EXAMPLE_DISTANCE_2D)
+    if _franka(env):
+        base = P.GENERATE_CODE_FRANKA.format(env=env_text(env), feature_name=feature_name)
+    else:
+        base = P.GENERATE_CODE_2D.format(env=env_text(env), feature_name=feature_name,
+                                         example=P.EXAMPLE_DISTANCE_2D)
     prompt, error = base, None
     for _ in range(max_tries):
-        answer = llm.chat(prompt, system=P.SYSTEM_2D)
+        answer = llm.chat(prompt, system=_system(env))
         _, code = _parse_code_answer(answer)
         try:
             if code is None:
@@ -81,8 +85,27 @@ def hand_feature(name, prop, r=3.0):
             "fn": make_distance_feature(prop, r)}
 
 
+def _franka(env):
+    return env.get("type") == "frankarobot"
+
+
+def _system(env):
+    return P.SYSTEM_FRANKA if _franka(env) else P.SYSTEM_2D
+
+
 def env_text(env):
-    """Environment config as text, in the style of Appendix 7.1."""
+    """Environment config as text: 2D in the style of Appendix 7.1; Franka in the appendix's
+    'objects: name: urdf / position / properties' format plus the tabletop plane."""
+    if _franka(env):
+        lines = ["env:", "objects:"]
+        for k in range(1, 4):
+            if env.get(f"objects{k} pos"):
+                name = env[f"objects{k} type"]
+                lines += [f"    {name}:", f"        urdf: {name}.urdf",
+                          f"        position: {[round(float(v), 3) for v in env[f'objects{k} pos'][0]]}",
+                          f"        properties: {json.dumps(env[f'objects{k} property'])}"]
+        lines.append(f"    tabletop: {env['tabletop']}")
+        return "\n".join(lines)
     lines = ["env:"]
     for k, v in env.items():
         lines.append(f"{k}: {v!r}" if isinstance(v, str) else f"{k}: {v}")
@@ -103,7 +126,7 @@ def op_add(features, env, test_traj, instruction, history, correction, log, veri
     prompt = P.ADD_GENERATE_FEATURE.format(env=env_text(env), instruction=instruction,
                                            history=history, correction=correction,
                                            features=names(features))
-    answer = llm.chat(prompt, system=P.SYSTEM_2D)
+    answer = llm.chat(prompt, system=_system(env))
     if "NO NEW FEATURE" in answer.upper():
         log.append(("ADD", "no new feature"))
         return features
@@ -131,11 +154,12 @@ def op_add(features, env, test_traj, instruction, history, correction, log, veri
 # ------------------------------------------------------------- GENERALIZE
 def op_generalize(features, env, test_traj, instruction, history, correction, log, verifier=None, memory=None):
     common = dict(env=env_text(env), instruction=instruction, history=history, correction=correction)
-    intent = llm.chat(P.GEN_EXTRACT_INTENT.format(**common), system=P.SYSTEM_2D).strip()
+    intent = llm.chat(P.GEN_EXTRACT_INTENT.format(**common), system=_system(env)).strip()
     log.append(("GENERALIZE", f"intent: {intent}"))
 
-    answer = llm.chat(P.GEN_FEATURE_NAMES.format(intent=intent, features=names(features), **common),
-                      system=P.SYSTEM_2D)
+    names_prompt = P.GEN_FEATURE_NAMES_FRANKA if _franka(env) else P.GEN_FEATURE_NAMES
+    answer = llm.chat(names_prompt.format(intent=intent, features=names(features), **common),
+                      system=_system(env))
     renames = {}
     for line in answer.splitlines():
         if "->" not in line:
@@ -183,7 +207,7 @@ def op_mask(features, env, test_traj, instruction, history, correction, log, ver
     for f in features:
         prompt = P.MASK_ELEMENT.format(env=env_text(env), instruction=instruction, history=history,
                                        correction=correction, features=names(features), feature=f["name"])
-        answer = llm.chat(prompt, system=P.SYSTEM_2D).strip()
+        answer = llm.chat(prompt, system=_system(env)).strip()
         digit = re.search(r"[01]", answer)
         relevant = digit is None or digit.group() == "1"  # unparseable -> keep (safe default)
         if not relevant and verifier is not None:  # IMPROVEMENT 3: demos must agree

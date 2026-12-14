@@ -307,3 +307,10 @@ The following is the most recent addendum to the original instruction after the 
 Based on this, create a feature list that contains computable numeric values (e.g. "distance from agent to object X") derived from scene state. These features will be used by a downstream model that has NO access to the instruction, corrections, or addendum text -- only to the feature values.
 
 If there are multiple of the same object, please give the average distance to all objects of that type. Please specify feature(s) that we can write code to compute from the position of the agent to other objects in the scene. Every feature in your answer must be unique (e.g. if one feature is distance to goal, do not create another feature that is distance to goal again).Please give your confidence for each feature between 0 and 1. Ground your answer in visible objects in the scene, and give answers that we can compute relative to the position of the agent."""
+
+# ADAPTED: GEN_FEATURE_NAMES opens with "A robot is in a 2D gridworld environment"; the appendix gives
+# no Franka version, so for the FR3 that phrase reads "a tabletop environment" (wording of
+# SYSTEM_FRANKA). Everything else is GEN_FEATURE_NAMES verbatim (DEVIATIONS 27).
+GEN_FEATURE_NAMES_FRANKA = GEN_FEATURE_NAMES.replace("A robot is in a 2D gridworld environment",
+                                                     "A robot is in a tabletop environment", 1)
+assert GEN_FEATURE_NAMES_FRANKA != GEN_FEATURE_NAMES
