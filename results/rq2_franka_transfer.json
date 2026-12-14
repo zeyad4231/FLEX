@@ -1,0 +1,1224 @@
+[
+ {
+  "seed": 0,
+  "method": "ref: electronic + cup",
+  "features": [
+   "distance to electronic",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 0,
+  "method": "ref: metal + cup",
+  "features": [
+   "distance to metal",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 0,
+  "method": "ref: bowl + cup",
+  "features": [
+   "distance to bowl",
+   "cup orientation"
+  ],
+  "in_scene": 0.5220064211475548,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 0,
+  "method": "ref: cup only",
+  "features": [
+   "cup orientation"
+  ],
+  "in_scene": 0.5220064211475548,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 1,
+  "method": "ref: electronic + cup",
+  "features": [
+   "distance to electronic",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 1,
+  "method": "ref: metal + cup",
+  "features": [
+   "distance to metal",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 1,
+  "method": "ref: bowl + cup",
+  "features": [
+   "distance to bowl",
+   "cup orientation"
+  ],
+  "in_scene": 0.710520614158111,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 1,
+  "method": "ref: cup only",
+  "features": [
+   "cup orientation"
+  ],
+  "in_scene": 0.710520614158111,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 2,
+  "method": "ref: electronic + cup",
+  "features": [
+   "distance to electronic",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 2,
+  "method": "ref: metal + cup",
+  "features": [
+   "distance to metal",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 2,
+  "method": "ref: bowl + cup",
+  "features": [
+   "distance to bowl",
+   "cup orientation"
+  ],
+  "in_scene": 0.5733885007804917,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 2,
+  "method": "ref: cup only",
+  "features": [
+   "cup orientation"
+  ],
+  "in_scene": 0.5733885007804917,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 3,
+  "method": "ref: electronic + cup",
+  "features": [
+   "distance to electronic",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 3,
+  "method": "ref: metal + cup",
+  "features": [
+   "distance to metal",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 3,
+  "method": "ref: bowl + cup",
+  "features": [
+   "distance to bowl",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 3,
+  "method": "ref: cup only",
+  "features": [
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 4,
+  "method": "ref: electronic + cup",
+  "features": [
+   "distance to electronic",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 4,
+  "method": "ref: metal + cup",
+  "features": [
+   "distance to metal",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 4,
+  "method": "ref: bowl + cup",
+  "features": [
+   "distance to bowl",
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 4,
+  "method": "ref: cup only",
+  "features": [
+   "cup orientation"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {},
+  "concept": "-"
+ },
+ {
+  "seed": 0,
+  "method": "FLEX",
+  "features": [
+   "cup orientation",
+   "distance to electronic device"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "distance to electronic device": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 0,
+  "method": "ALGAE",
+  "features": [
+   "cup orientation",
+   "distance to bowl",
+   "Distance to laptop",
+   "Distance to phone"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to bowl": [
+    "bowl"
+   ],
+   "Distance to laptop": "constant",
+   "Distance to phone": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 0,
+  "method": "MFE",
+  "features": [
+   "cup orientation",
+   "Height Above Tabletop",
+   "Proximity to Electronic Devices",
+   "Distance to Phone",
+   "Visibility of Phone"
+  ],
+  "in_scene": 0.9996671668230105,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Height Above Tabletop": "unclear",
+   "Proximity to Electronic Devices": [
+    "tablet"
+   ],
+   "Distance to Phone": "constant",
+   "Visibility of Phone": "constant"
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 0,
+  "method": "USF",
+  "features": [
+   "cup orientation",
+   "Distance from agent to phone",
+   "Height of the agent's end effector above the tabletop",
+   "Distance from agent to the goal position",
+   "Distance from agent to the nearest edge of the tabletop",
+   "Angle of the agent's end effector relative to the vertical axis",
+   "Distance from agent to any other objects on the tabletop"
+  ],
+  "in_scene": 0.9996671668230105,
+  "transfer": [
+   0.6486644071268423,
+   0.7882826346096313,
+   1.0,
+   1.0,
+   1.0,
+   0.826855386580059,
+   1.0,
+   0.878184140969366,
+   0.9868723168639718,
+   1.0
+  ],
+  "tracked": {
+   "Distance from agent to phone": "constant",
+   "Height of the agent's end effector above the tabletop": "unclear",
+   "Distance from agent to the goal position": "constant",
+   "Distance from agent to the nearest edge of the tabletop": "constant",
+   "Angle of the agent's end effector relative to the vertical axis": "unclear",
+   "Distance from agent to any other objects on the tabletop": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 0,
+  "method": "FLEX+V",
+  "features": [
+   "cup orientation",
+   "distance to electronic device"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "distance to electronic device": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 1,
+  "method": "FLEX",
+  "features": [
+   "cup orientation",
+   "Distance to electronic"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Distance to electronic": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 1,
+  "method": "ALGAE",
+  "features": [
+   "cup orientation",
+   "Distance to bowl",
+   "Distance to laptop",
+   "Distance to phone"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "Distance to bowl": [
+    "bowl"
+   ],
+   "Distance to laptop": "constant",
+   "Distance to phone": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 1,
+  "method": "MFE",
+  "features": [
+   "cup orientation",
+   "Height Above Tabletop",
+   "Proximity to Electronic Devices",
+   "Distance to Phone"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Height Above Tabletop": "unclear",
+   "Proximity to Electronic Devices": [
+    "tablet"
+   ],
+   "Distance to Phone": "constant"
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 1,
+  "method": "USF",
+  "features": [
+   "cup orientation",
+   "Distance from agent to phone",
+   "Height of the coffee cup above the tabletop",
+   "Distance from agent to the goal position",
+   "Distance from agent to the tabletop",
+   "Distance from coffee cup to phone",
+   "Angle of the coffee cup relative to the vertical axis",
+   "Velocity of the agent's end effector"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.8680884460494658,
+   0.5033378385048617,
+   0.6108109173941271,
+   0.6608210583349824,
+   0.7514180009634019,
+   0.7313666594531337,
+   0.6639791132532166,
+   0.9658123170874633,
+   0.5517540180331937,
+   0.6228591781822825
+  ],
+  "tracked": {
+   "Distance from agent to phone": "constant",
+   "Height of the coffee cup above the tabletop": "constant",
+   "Distance from agent to the goal position": "constant",
+   "Distance from agent to the tabletop": "unclear",
+   "Distance from coffee cup to phone": "constant",
+   "Angle of the coffee cup relative to the vertical axis": "constant",
+   "Velocity of the agent's end effector": "unclear"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 1,
+  "method": "FLEX+V",
+  "features": [
+   "cup orientation",
+   "Distance to electronic"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Distance to electronic": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 2,
+  "method": "FLEX",
+  "features": [
+   "cup orientation",
+   "distance to lightweight electronic"
+  ],
+  "in_scene": 0.5733885007804917,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to lightweight electronic": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 2,
+  "method": "ALGAE",
+  "features": [
+   "cup orientation",
+   "distance to bowl",
+   "Distance to laptop",
+   "Distance to phone"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to bowl": [
+    "bowl"
+   ],
+   "Distance to laptop": "constant",
+   "Distance to phone": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 2,
+  "method": "MFE",
+  "features": [
+   "cup orientation",
+   "Height Above Tabletop",
+   "Proximity to Electronic Devices",
+   "Distance to Phone",
+   "Proximity to Metal Objects"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   0.9997289361447727,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Height Above Tabletop": "unclear",
+   "Proximity to Electronic Devices": [
+    "tablet"
+   ],
+   "Distance to Phone": "constant",
+   "Proximity to Metal Objects": [
+    "fork"
+   ]
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 2,
+  "method": "USF",
+  "features": [
+   "cup orientation",
+   "Distance from agent to phone",
+   "Height of the agent's end effector above the tabletop",
+   "Distance from agent to the goal position",
+   "Distance from agent to the nearest edge of the tabletop",
+   "Angle of the agent's end effector relative to the horizontal plane"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   0.6284102709218827,
+   1.0,
+   0.6538103462737422,
+   1.0,
+   1.0,
+   0.9999994973444492,
+   1.0,
+   0.9890820693606851
+  ],
+  "tracked": {
+   "Distance from agent to phone": "constant",
+   "Height of the agent's end effector above the tabletop": "unclear",
+   "Distance from agent to the goal position": "constant",
+   "Distance from agent to the nearest edge of the tabletop": "unclear",
+   "Angle of the agent's end effector relative to the horizontal plane": "unclear"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 2,
+  "method": "FLEX+V",
+  "features": [
+   "cup orientation",
+   "distance to electronic"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "distance to electronic": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 3,
+  "method": "FLEX",
+  "features": [
+   "cup orientation",
+   "distance to metal"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to metal": [
+    "fork"
+   ]
+  },
+  "concept": "metal"
+ },
+ {
+  "seed": 3,
+  "method": "ALGAE",
+  "features": [
+   "cup orientation",
+   "distance to bowl",
+   "Distance to laptop",
+   "Distance to phone"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to bowl": [
+    "bowl"
+   ],
+   "Distance to laptop": "constant",
+   "Distance to phone": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 3,
+  "method": "MFE",
+  "features": [
+   "cup orientation",
+   "Height Above Tabletop",
+   "Orientation Relative to Tabletop",
+   "Proximity to Electronic Devices",
+   "Clearance from Tabletop",
+   "Distance to Phone",
+   "Lateral Clearance from Phone",
+   "Vertical Distance to Phone"
+  ],
+  "in_scene": 0.9997758092385083,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Height Above Tabletop": "unclear",
+   "Orientation Relative to Tabletop": "unclear",
+   "Proximity to Electronic Devices": [
+    "tablet"
+   ],
+   "Clearance from Tabletop": "unclear",
+   "Distance to Phone": "constant",
+   "Lateral Clearance from Phone": "constant",
+   "Vertical Distance to Phone": "constant"
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 3,
+  "method": "USF",
+  "features": [
+   "cup orientation",
+   "Distance from agent to phone",
+   "Height of the agent's end-effector above the tabletop",
+   "Distance from agent to the goal position",
+   "Distance from agent to the center of the tabletop",
+   "Angle of the agent's end-effector relative to the vertical axis",
+   "Distance from agent to the nearest edge of the tabletop"
+  ],
+  "in_scene": 0.9997758092385083,
+  "transfer": [
+   1.0,
+   0.9999994172138574,
+   1.0,
+   1.0,
+   1.0,
+   0.8685547968704148,
+   0.9737365752808885,
+   1.0,
+   0.9868723168639718,
+   1.0
+  ],
+  "tracked": {
+   "Distance from agent to phone": "constant",
+   "Height of the agent's end-effector above the tabletop": "unclear",
+   "Distance from agent to the goal position": "constant",
+   "Distance from agent to the center of the tabletop": "unclear",
+   "Angle of the agent's end-effector relative to the vertical axis": "unclear",
+   "Distance from agent to the nearest edge of the tabletop": "unclear"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 3,
+  "method": "FLEX+V",
+  "features": [
+   "cup orientation",
+   "distance to metal"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5453167489273265,
+   0.9465728678444626,
+   0.7916050501084732,
+   0.8636852598147836,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.41992711038132197,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to metal": [
+    "fork"
+   ]
+  },
+  "concept": "metal"
+ },
+ {
+  "seed": 4,
+  "method": "FLEX",
+  "features": [
+   "cup orientation",
+   "distance to electronic"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "distance to electronic": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ },
+ {
+  "seed": 4,
+  "method": "ALGAE",
+  "features": [
+   "cup orientation",
+   "distance to bowl",
+   "distance to laptop",
+   "distance to phone"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.7638478672581019,
+   1.0,
+   0.7916050501084732,
+   1.0,
+   0.6538103462737422,
+   0.9773322994355306,
+   0.9049285091516807,
+   0.6424878208314247,
+   0.7557741548854174,
+   1.0
+  ],
+  "tracked": {
+   "distance to bowl": [
+    "bowl"
+   ],
+   "distance to laptop": "constant",
+   "distance to phone": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 4,
+  "method": "MFE",
+  "features": [
+   "cup orientation",
+   "Height Above Tabletop",
+   "Distance to Phone",
+   "Relative Position to Phone",
+   "Proximity to Tabletop"
+  ],
+  "in_scene": 0.9935167091377078,
+  "transfer": [
+   0.8760519048591383,
+   1.0,
+   0.9618962852880281,
+   0.9899703059125902,
+   0.8499030321701522,
+   0.744585506863246,
+   0.9414066868820458,
+   0.8901058701221012,
+   0.7936493978160705,
+   0.7968171317770388
+  ],
+  "tracked": {
+   "Height Above Tabletop": "unclear",
+   "Distance to Phone": "constant",
+   "Relative Position to Phone": "constant",
+   "Proximity to Tabletop": "unclear"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 4,
+  "method": "USF",
+  "features": [
+   "cup orientation",
+   "Distance from agent to phone",
+   "Height of the agent's end-effector above the tabletop",
+   "Distance from agent to goal position",
+   "Distance from agent to the nearest edge of the tabletop",
+   "Angle between agent's current orientation and the goal direction",
+   "Distance from agent to any other objects on the tabletop"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   0.5396204157621619,
+   0.80391081018561,
+   1.0,
+   1.0,
+   0.9131751467374201,
+   1.0,
+   0.8532962728862619,
+   0.9618516371422826,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "Distance from agent to phone": "constant",
+   "Height of the agent's end-effector above the tabletop": "unclear",
+   "Distance from agent to goal position": "constant",
+   "Distance from agent to the nearest edge of the tabletop": "unclear",
+   "Angle between agent's current orientation and the goal direction": "constant",
+   "Distance from agent to any other objects on the tabletop": "constant"
+  },
+  "concept": "other"
+ },
+ {
+  "seed": 4,
+  "method": "FLEX+V",
+  "features": [
+   "cup orientation",
+   "distance to electronic"
+  ],
+  "in_scene": 1.0,
+  "transfer": [
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0,
+   1.0
+  ],
+  "tracked": {
+   "distance to electronic": [
+    "tablet"
+   ]
+  },
+  "concept": "electronic"
+ }
+]
