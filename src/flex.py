@@ -26,8 +26,10 @@ sys.modules.setdefault("flexible_features.utils", types.ModuleType("flexible_fea
 sys.modules["flexible_features.utils.env_utils"] = _shim
 
 
-def compile_feature(code, env, test_traj):
-    """Run GPT's code, find its function, and test it on one trajectory.
+def compile_feature(code, env, test_traj, robot_env=None):
+    """Run GPT's code, find its function, and test it.
+    2D: test_traj is one trajectory, f(environment, trajectory) -> scalar.
+    Franka: test_traj is a batch (K, T, N), f(environment, trajs, robot_env) -> (K, 1).
     Returns the function, or raises an error with a readable message."""
     namespace = {"np": np, "numpy": np, "get_objects_with_property": get_objects_with_property}
     exec(code, namespace)
@@ -35,8 +37,13 @@ def compile_feature(code, env, test_traj):
     if not names:
         raise ValueError("no function definition found in the code")
     fn = namespace[names[-1]]
-    value = float(np.asarray(fn(env, to_flat(test_traj))).reshape(-1)[0])
-    if not np.isfinite(value):
+    if np.ndim(test_traj) == 3:
+        value = np.asarray(fn(env, test_traj, robot_env), dtype=float)
+        if value.shape != (len(test_traj), 1):
+            raise ValueError(f"feature must return shape ({len(test_traj)}, 1), got {value.shape}")
+    else:
+        value = float(np.asarray(fn(env, to_flat(test_traj))).reshape(-1)[0])
+    if not np.all(np.isfinite(value)):
         raise ValueError(f"feature returned a non-finite value: {value}")
     return fn
 

@@ -145,10 +145,10 @@ def sample_layout(seed, max_tries=5000):
 
 def stage_env(layout, k):
     """Stage k (0-4) as an environment dict in the 2D format, for FLEX and get_objects_with_property.
-    Positions are table-plane [x, y] (m, robot base frame)."""
+    Object positions are [x, y, z] (m, robot base frame), as the Franka prompt describes."""
     env = {"type": "frankarobot", "starts": [list(layout["start"])], "goals pos": [list(layout["goal"])]}
     for i, (name, pos) in enumerate(layout["stages"][k].items(), 1):
-        env[f"objects{i} pos"] = [[pos[0], pos[1]]]
+        env[f"objects{i} pos"] = [list(pos)]  # [x, y, z]; z = height of the object's bottom above the table
         env[f"objects{i} color"] = COLORS[name]
         env[f"objects{i} type"] = name
         env[f"objects{i} property"] = list(PROPERTIES[name])
@@ -306,9 +306,9 @@ def _self_check(layout, trajs, tilts, keep):
     # property lookup (2D behaviour, appendix properties)
     envs = [stage_env(layout, k) for k in range(5)]
     assert get_objects_with_property("laptop", envs[0]) == []
-    assert get_objects_with_property("dishware", envs[2]) == [st[2]["bowl"][:2]]
+    assert get_objects_with_property("dishware", envs[2]) == [st[2]["bowl"]]
     assert len(get_objects_with_property("electronic", envs[3])) == 2
-    assert get_objects_with_property("electronics", envs[4]) == [st[4]["phone"][:2]]  # plural ok
+    assert get_objects_with_property("electronics", envs[4]) == [st[4]["phone"]]  # plural ok
     assert get_objects_with_property("goal", envs[0]) == [layout["goal"]]
     return up
 

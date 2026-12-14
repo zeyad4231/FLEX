@@ -167,6 +167,118 @@ def feature_name(environment, trajectory):
 
 Please write code for all the features you have identified, and ensure the code is executable. Make sure your code is generalizable to new environments. Don't assume you are given any other information about the environment other than what is explicitly specified in the environment config. Do not include any surrounding explanation or text."""
 
+# ------------------------------------------------- Franka 7DoF (Appendix, arXiv 2610.28893)
+# Verbatim from the Franka appendix text. The PDF renders underscores as spaces; they are restored
+# in code identifiers and in flexible_features.utils.env_utils. ADAPTED values only:
+#   end-effector xy indices 88:90 -> 112:114 (our state layout, DEVIATIONS 23)
+#   distance margin 0.4 -> 0.15 (= franka_env.MARGIN, DEVIATIONS 24)
+SYSTEM_FRANKA = """A 7DoF Franka robot arm is carrying a full coffee cup / a lit candle / a heavy bowling ball on a tabletop environment. The arm is controlled via a PyBullet simulator.
+The environment config has the following attributes:
+    objects:
+        object1:
+            urdf: object1.urdf
+            position: [x, y, z]
+            properties: [object properties]
+        ...
+        tabletop: z # z coordinate plane of the tabletop"""
+
+EXAMPLE_ENV_FRANKA = """env:
+objects:
+    laptop:
+        urdf: laptop.urdf
+        position: [-0.6, -0.5, 0.64]
+        properties: ["laptop", "rectangular", "metal", "electronic"]
+    bowl:
+        urdf: bowl.urdf
+        position: [-0.6, -0.8, 0.9]
+        properties: ["bowl", "wooden", "lightweight", "round", "dishware"]
+    phone:
+        urdf: phone.urdf
+        position: [-0.6, -0.5, 0.64]
+        properties: ["phone", "lightweight", "metal", "electronic"]"""
+
+# ADAPTED: indices 88:90 -> 112:114
+FUNCTION_INPUTS_FRANKA = """* the ground truth environment features specified in the config (dict)
+* a batch of trajectories (dim KxTxN)
+* the robot environment object (robot_env)
+and outputs:
+* the cumulative value for the feature over the course of all of the trajectories, shape (K, 1)
+Each trajectory batch is a KxTxN tensor where:
+K is the number of trajectories in the batch
+T is the number of timesteps (21)
+N is the state dimension
+Each state in the timestep is an N-dimensional vector laid out as follows:
+waypt[:7] -- joint angles
+orientations.flatten() -- robot link orientations
+coords.flatten() -- robot link xyz coordinates
+The end-effector xy position is at indices 112:114 of each state vector."""
+
+# ADAPTED: margin=0.4 -> margin=0.15; indices 88:90 -> 112:114
+EXAMPLE_DISTANCE_FRANKA = """For example, for "distance to book" feature, you may write code:
+'''import numpy as np
+from flexible_features.utils.env_utils import get_objects_with_property
+
+def distance_to_book(environment, trajs, robot_env, margin=0.15):
+    \"\"\"
+    Computes cumulative dist reward from end-effector to book in xy coords.
+    Params:
+        environment -- dict with 'objects' mapping object names to their data
+        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories
+        robot_env -- robot environment object for live object position lookup
+    \"\"\"
+    book_positions = get_objects_with_property("book", environment, robot_env)
+    feat_val = np.zeros((trajs.shape[0], 1))
+    for pos in book_positions:
+        book_xy = np.asarray(pos[:2])
+        ee_xy = trajs[:, :, 112:114]
+        dists = np.linalg.norm(ee_xy - book_xy, axis=2) - margin
+        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)
+    return feat_val / max(1, len(book_positions)) '''
+feat_val is a (K, 1) array representing the average over matched objects of the summed per-timestep distance reward across the trajectory batch."""
+
+# Verbatim. NOTE: on our FR3, link6_rot[:, :, 2, 0] does not track cup tilt (see DEVIATIONS 26).
+EXAMPLE_ORIENTATION_FRANKA = """Another example, for "orientation of coffee" feature, you may write code:
+'''import numpy as np
+
+def coffee_orientation_feature(environment, trajs, robot_env):
+    \"\"\"Computes the coffee orientation feature by checking if the end effector is oriented vertically.\"\"\"
+    # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70
+    link6_rot_flat = trajs[:, :, 61:70]
+    K, T, _ = link6_rot_flat.shape
+    link6_rot = link6_rot_flat.reshape(K, T, 3, 3)
+    # The z-component of the EE x-axis indicates how much it points downward
+    # Pulled directly from rotation matrix (no additional transform needed)
+    ee_x_axis_z_component = link6_rot[:, :, 2, 0]
+    return np.sum(1 - ee_x_axis_z_component, axis=1, keepdims=True)
+'''"""
+
+# Shared template, Franka slots filled. ADAPTED (as GENERATE_CODE_2D): env and feature name
+# passed explicitly, because our LLM calls are single-turn.
+GENERATE_CODE_FRANKA = """This is an environment config: {env}
+
+The feature identified above is: {feature_name}
+
+Based on the feature identified above, write a Python method that takes as input:
+""" + FUNCTION_INPUTS_FRANKA + """
+In your method, you may use get_objects_with_property(property: str, environment: dict, robot_env), which takes a property name, the environment dict, and the robot environment object, and returns a list of [x, y, z] positions for all objects in the environment that have that property, type, or name. You must import this function from flexible_features.utils.env_utils.
+""" + EXAMPLE_DISTANCE_FRANKA + """
+""" + EXAMPLE_ORIENTATION_FRANKA + """
+Only include one feature (e.g. distance to book) and not a general feature (e.g. distance to object) in your answer. Do not use objects or properties that do not exist in this environment. Please write code that is generalizable to new environments (for example, the new environment may have objects in different positions than the current environment)
+Output your answer in form:
+Feature name: "feature name"
+Feature code:
+```python
+import ...
+def feature_name(environment, trajs, robot_env):
+    feat_val = np.zeros((trajs.shape[0], 1))
+    for pos in ...:
+        ...
+        feat_val += ...
+    # (K, 1)
+    return feat_val
+```
+Please write code for all the features you have identified, and ensure the code is executable. Make sure your code is generalizable to new environments. Don't assume you are given any other information about the environment other than what is explicitly specified in the environment config. Do not include any surrounding explanation or text."""
+
 CODE_RETRY = """
 
 Your previous code failed with this error:
