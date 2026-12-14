@@ -15,7 +15,7 @@ Research 3 in PyBullet. **Current status and next step: [FR3_PLAN.md](FR3_PLAN.m
   the numbering.
 - **Prompts** in `src/prompts.py` are word for word from the paper's appendix; change only what is
   unavoidable, mark it `ADAPTED` in a comment, and log it in DEVIATIONS.md. The Franka source text
-  is `franka_appendix_prompts.txt`.
+  is `docs/franka_appendix_prompts.txt`.
 
 ## Environment
 - Windows, PowerShell, Python 3.12, venv in `.venv` (`.venv\Scripts\python src\<script>.py`).

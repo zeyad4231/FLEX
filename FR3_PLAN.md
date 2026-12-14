@@ -8,7 +8,7 @@ The plan's Sun–Wed steps are done (worked on 13–14 Dec). All on `main`, push
 |---|---|---|
 | Sun | PyBullet 3.2.7 built from source (no Windows wheel exists; VS 2022 C++ Build Tools installed). FR3 URDF from Franka's `franka_description` via pip `xacro` (cloned into `third_party/`, git-ignored; mesh paths project-relative). `src/franka_scene.py`: FR3 + table + laptop/phone/bowl, camera image. | `224758c`, `4c0c499` (newer report PDF moved into `docs/`) |
 | Mon | `src/franka_env.py`: per-seed layouts shared by the 5 stages (S1 bowl · S2 + laptop · S3 bowl on laptop · S4 phone on laptop · S5 phone), every point IK-checked, objects ≥ 0.25 m from start and goal. Candidate trajectories (700 paths × tilts 0/20/45°, IK, joint-jump and collision filters via `getClosestPoints`) solved once per seed, kept per stage, cached in `cache/franka/` (git-ignored, ~45 MB, ~3 min per seed to rebuild). `get_objects_with_property` = the 2D function. | `a3e2eeb` |
-| Tue | Franka appendix prompts in `src/prompts.py` (verbatim; matches `franka_appendix_prompts.txt` except the ADAPTED parts). `flex.compile_feature` accepts `f(environment, trajs, robot_env) -> (K, 1)`. `src/franka_irl.py`: hand-written features, ground truth, IRL checkpoint, and both appendix examples run through the sandbox. Orientation example fixed to link-6 `[2, 1]`. | `c05c3ea`, `2b4fde1` |
+| Tue | Franka appendix prompts in `src/prompts.py` (verbatim; matches `docs/franka_appendix_prompts.txt` except the ADAPTED parts). `flex.compile_feature` accepts `f(environment, trajs, robot_env) -> (K, 1)`. `src/franka_irl.py`: hand-written features, ground truth, IRL checkpoint, and both appendix examples run through the sandbox. Orientation example fixed to link-6 `[2, 1]`. | `c05c3ea`, `2b4fde1` |
 | Wed (part) | Franka prompts use the appendix environment layout (`objects: name: urdf / position / properties`, `tabletop`). `src/rq2_franka.py` (mirrors `rq2_grid.py`: FLEX, FLEX+V, Φᵏ × stage j matrix, Fig-4 plot). Dry run with a stub LLM: pipeline works end to end, 0 API calls. | `4dc9d0e` |
 
 **Key numbers and choices**
@@ -36,7 +36,7 @@ The plan's Sun–Wed steps are done (worked on 13–14 Dec). All on `main`, push
 ```
 Print the cost after (`llm.print_usage()` does it at the end). Then: compare with the paper's Figure 4, fix issues; all 5 seeds (≈ 5× the cost, confirm first) → `results/rq2_franka.json` + plot (Thu); PyBullet videos (Fri); 2-page addendum, README, DEVIATIONS (Sat); send to Prof. Ayub Sun 20 Dec.
 
-**Open points:** `robot_env` is passed as `None` (objects never move). At 0.15 m, passing over the laptop's short edges or corners (0.16 / 0.19 m from its centre) counts as far. The cup itself and arm self-collision are not simulated. `franka_appendix_prompts.txt` is not committed.
+**Open points:** `robot_env` is passed as `None` (objects never move). At 0.15 m, passing over the laptop's short edges or corners (0.16 / 0.19 m from its centre) counts as far. The cup itself and arm self-collision are not simulated.
 
 ---
 
