@@ -236,7 +236,8 @@ def distance_to_book(environment, trajs, robot_env, margin=0.15):
     return feat_val / max(1, len(book_positions)) '''
 feat_val is a (K, 1) array representing the average over matched objects of the summed per-timestep distance reward across the trajectory batch."""
 
-# Verbatim. NOTE: on our FR3, link6_rot[:, :, 2, 0] does not track cup tilt (see DEVIATIONS 26).
+# ADAPTED: link6_rot[:, :, 2, 0] (EE x-axis) -> [:, :, 2, 1] (link-6 y-axis), the entry that equals
+# cos(cup tilt) on our FR3; comment and variable name changed to match (DEVIATIONS 26).
 EXAMPLE_ORIENTATION_FRANKA = """Another example, for "orientation of coffee" feature, you may write code:
 '''import numpy as np
 
@@ -246,10 +247,10 @@ def coffee_orientation_feature(environment, trajs, robot_env):
     link6_rot_flat = trajs[:, :, 61:70]
     K, T, _ = link6_rot_flat.shape
     link6_rot = link6_rot_flat.reshape(K, T, 3, 3)
-    # The z-component of the EE x-axis indicates how much it points downward
+    # The z-component of the link-6 y-axis indicates how much it points upward
     # Pulled directly from rotation matrix (no additional transform needed)
-    ee_x_axis_z_component = link6_rot[:, :, 2, 0]
-    return np.sum(1 - ee_x_axis_z_component, axis=1, keepdims=True)
+    ee_y_axis_z_component = link6_rot[:, :, 2, 1]
+    return np.sum(1 - ee_y_axis_z_component, axis=1, keepdims=True)
 '''"""
 
 # Shared template, Franka slots filled. ADAPTED (as GENERATE_CODE_2D): env and feature name

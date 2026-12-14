@@ -103,6 +103,7 @@ if __name__ == "__main__":
         print(f"appendix examples, seed {seed} S4: distance('electronic') vs ours corr {c_dist:+.3f} | "
               f"orientation example vs our cup feature corr {c_ori:+.3f}")
         assert c_dist < -0.999, "distance example should be our feature with the sign flipped"
+        assert c_ori < -0.999, "orientation example should be T - our cup feature"
     table = {name: np.zeros((5, 5)) for name in FEATURE_SETS}  # [seed, stage]
     demo_r = np.zeros((5, 5))
     for seed in range(5):
