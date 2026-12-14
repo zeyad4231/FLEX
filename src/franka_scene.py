@@ -26,12 +26,17 @@ PROPERTIES = {
     "laptop": ["laptop", "rectangular", "metal", "electronic"],
     "phone": ["phone", "lightweight", "metal", "electronic"],
     "bowl": ["bowl", "wooden", "lightweight", "round", "dishware"],
+    # Transfer test only (ours, DEVIATIONS 28): separate "metal" from "electronic".
+    "fork": ["fork", "metal", "utensil"],
+    "tablet": ["tablet", "plastic", "electronic"],
 }
 # Look only: (shape, size, RGBA). Box size = full extents in m; cylinder = (radius, height).
 LOOK = {
     "laptop": ("box", (0.32, 0.22, 0.02), (0.35, 0.37, 0.40, 1)),
     "phone": ("box", (0.15, 0.07, 0.01), (0.08, 0.08, 0.10, 1)),
     "bowl": ("cylinder", (0.08, 0.05), (0.62, 0.40, 0.22, 1)),
+    "fork": ("box", (0.18, 0.025, 0.01), (0.75, 0.75, 0.78, 1)),
+    "tablet": ("box", (0.25, 0.17, 0.008), (0.95, 0.95, 0.95, 1)),
 }
 HOME = [0.0, -0.785, 0.0, -2.356, 0.0, 1.571, 0.785]  # Franka's standard ready pose
 TABLE_HALF = (0.6, 0.6, 0.025)  # table top is z = 0; robot base at the origin

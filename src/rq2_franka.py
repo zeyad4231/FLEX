@@ -5,7 +5,7 @@ The user's true preference: keep the cup away from electronics and upright (fran
 Evaluation (Fig. 4): the feature set after stage k is tested on EVERY stage j.
 
 Usage:
-  python src/rq2_franka.py                                  # FLEX and FLEX+V, 5 seeds (cached: 0 API calls)
+  python src/rq2_franka.py                                  # all 5 methods, 5 seeds
   python src/rq2_franka.py --seeds 0 --out results/test_franka
 """
 import argparse
@@ -23,7 +23,7 @@ import pybullet as p
 import franka_env as E
 import franka_irl as F
 import llm
-from baselines import METHODS
+from baselines import METHODS, PAPER_METHODS
 from flex import names
 from irl import learn_theta, make_mask_verifier, normalized_reward, plan, sample_demos
 from rq2_grid import plot
@@ -123,7 +123,7 @@ def run(methods, seeds, out):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--methods", nargs="+", default=["FLEX", "FLEX+V"])
+    ap.add_argument("--methods", nargs="+", default=PAPER_METHODS + ["FLEX+V"])
     ap.add_argument("--seeds", nargs="+", type=int, default=list(range(5)))
     ap.add_argument("--out", default="results/rq2_franka")
     a = ap.parse_args()

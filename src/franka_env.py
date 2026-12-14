@@ -44,7 +44,7 @@ MIN_END_DIST = 0.25  # every object centre this far from start and goal, so path
 # Single source: the hand-written features and the Franka prompt use this value.
 MARGIN = 0.15
 LAPTOP_TOP = LOOK["laptop"][1][2]  # objects "on the laptop" rest at this height
-COLORS = {"laptop": "grey", "phone": "black", "bowl": "brown"}  # our choice; the appendix gives none
+COLORS = {"laptop": "grey", "phone": "black", "bowl": "brown", "fork": "silver", "tablet": "white"}  # our choice; the appendix gives none
 STAGE_LABELS = ["S1 bowl", "S2 bowl + laptop", "S3 bowl on laptop", "S4 phone on laptop", "S5 phone"]
 POS_TOL, ANG_TOL = 0.01, np.radians(3)  # what counts as "reached"
 

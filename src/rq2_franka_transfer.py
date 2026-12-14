@@ -1,0 +1,184 @@
+"""RQ2 transfer test on the FR3: does each method's final feature set carry the right CONCEPT?
+
+In the five RQ2 stages every electronic object (laptop, phone) is also metal, so "avoid
+electronics" and "avoid metal" score the same there. This test separates them (0 API calls):
+for every (seed, method) in an rq2_franka results file, the final feature set Phi^5 (code from
+the JSON) gets theta from that seed's stage-5 demos (as in rq2_franka.py), and the learned reward
+is then used, WITHOUT new demos, in 3 new FR3 scenes with
+  tablet (plastic, electronic)   fork (metal, utensil)   bowl (wooden, dishware)
+Ground truth unchanged: avoid electronic (here: only the tablet) + keep the cup upright.
+
+Concept per (seed, method): each non-task feature of Phi^5 is regressed, in the new scenes, on
+the capped distance to the tablet, the fork and the bowl; an object is "tracked" if its weight is
+>= 25% of the largest one (R^2 >= 0.8, else the feature is "unclear"). Concept = electronic if the
+tablet is tracked and the fork is not, metal if the fork and not the tablet, otherwise other.
+
+Usage:
+  python src/rq2_franka_transfer.py --results results/rq2_franka.json
+  python src/rq2_franka_transfer.py --results results/test_franka.json --out results/test_franka_transfer
+"""
+import argparse
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+import pybullet as p
+
+import franka_env as E
+import franka_irl as F
+from irl import learn_theta, normalized_reward, plan, sample_demos
+from rq2_franka import TASK_WORDS, feature_column
+
+TEST_SEEDS = [1000, 1001, 1002]
+OBJECTS = ("tablet", "fork", "bowl")
+CONCEPT = {"tablet": "electronic", "fork": "metal", "bowl": "bowl"}
+REFERENCE = {  # hand-written sanity rows: the test must separate these
+    "ref: electronic + cup": F.GROUND_TRUTH,
+    "ref: metal + cup": [F.distance_feature("metal"), F.ORIENTATION],
+    "ref: bowl + cup": [F.distance_feature("bowl"), F.ORIENTATION],
+}
+
+
+# ------------------------------------------------------------------ new scenes
+def sample_scene(seed, max_tries=200_000):
+    """Start, goal, tablet, fork, bowl: objects >= E.FAR apart (so avoiding one is not avoiding
+    another) and >= E.MIN_END_DIST from start and goal; every point reachable (as franka_env)."""
+    rng = np.random.default_rng(seed)
+    robot, _ = E.build_scene({})
+    for _ in range(max_tries):
+        start, goal = E._draw(rng, E.START_BOX), E._draw(rng, E.GOAL_BOX)
+        objs = [E._draw(rng, E.OBJECT_BOX) for _ in OBJECTS]
+        if min(np.hypot(*np.subtract(a, b)) for i, a in enumerate(objs) for b in objs[i + 1:]) < E.FAR:
+            continue
+        if min(np.hypot(*np.subtract(o, e)) for o in objs for e in (start, goal)) < E.MIN_END_DIST:
+            continue
+        if all(E.reachable(robot, xy)[0] for xy in (start, goal, *objs)):
+            stage = {n: (*xy, 0.0) for n, xy in zip(OBJECTS, objs)}
+            return json.loads(json.dumps({"start": start, "goal": goal, "stages": [stage]}))
+    raise RuntimeError(f"transfer seed {seed}: no layout in {max_tries} draws")
+
+
+def load_scene(seed):
+    """(env, trajs, true_r) for one new scene; candidates solved once (~3 min) and cached."""
+    path = E.CACHE / f"transfer{seed}_{E._cache_key()}.npz"
+    if path.exists():
+        d = np.load(path)
+        layout, trajs = json.loads(str(d["layout"])), d["trajs"]
+    else:
+        layout = sample_scene(seed)
+        robot, _ = E.build_scene({})
+        trajs, _, _ = E.candidates(robot, layout, seed=seed)
+        robot, _ = E.build_scene(layout["stages"][0])
+        trajs = trajs[E.collision_free(robot, trajs)]
+        E.CACHE.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(path, layout=json.dumps(layout), trajs=trajs)
+    env = E.stage_env(layout, 0)
+    assert E.get_objects_with_property("electronic", env) == [list(layout["stages"][0]["tablet"])]
+    assert E.get_objects_with_property("metal", env) == [list(layout["stages"][0]["fork"])]
+    shares = E.near_shares(layout, trajs, np.ones((1, len(trajs)), bool))[0]
+    bad = {n: v for n, v in shares.items() if not E.NEAR_OK[0] <= v <= E.NEAR_OK[1]}
+    assert not bad, f"transfer seed {seed}: objects never/always near: {bad}"
+    print(f"new scene {seed}: {len(trajs)} candidates | within {E.MARGIN} m: "
+          + "  ".join(f"{n} {v:.0%}" for n, v in shares.items()))
+    return env, trajs, F.true_rewards(env, trajs)
+
+
+# ------------------------------------------------------------------ evaluation
+def transfer_scores(features, train, tests, seed):
+    """theta from the stage-5 demos, then argmax of the learned reward in each new scene."""
+    env, trajs, true_r = train
+    Phi = np.stack([feature_column(f, env, trajs) for f in features], axis=1)
+    theta, X = learn_theta(Phi, sample_demos(true_r, seed=seed))
+    mu, sd = Phi.mean(0), Phi.std(0)
+    in_scene = normalized_reward(true_r, plan(X, theta))
+    out = []
+    for env_t, trajs_t, r_t in tests:
+        Phi_t = np.stack([feature_column(f, env_t, trajs_t) for f in features], axis=1)
+        # a feature constant at stage 5 (e.g. its object is absent) got no weight; keep it at 0
+        X_t = np.where(sd > 1e-9, (Phi_t - mu) / np.where(sd > 1e-9, sd, 1.0), 0.0)
+        out.append(normalized_reward(r_t, int(np.argmax(X_t @ theta))))
+    return in_scene, out
+
+
+def tracked_objects(feature, tests, refs):
+    """Objects a feature responds to in the new scenes (see module docstring)."""
+    ys, Xs = [], []
+    for (env_t, trajs_t, _), R in zip(tests, refs):
+        ys.append(feature_column(feature, env_t, trajs_t))
+        Xs.append(R)
+    y, X = np.concatenate(ys), np.vstack(Xs)
+    if y.std() < 1e-9:
+        return "constant"
+    X = (X - X.mean(0)) / X.std(0)
+    y = (y - y.mean()) / y.std()
+    beta, *_ = np.linalg.lstsq(X, y, rcond=None)
+    if 1 - np.mean((y - X @ beta) ** 2) < 0.8:
+        return "unclear"
+    w = np.abs(beta)
+    return [o for o, b in zip(OBJECTS, w) if b >= 0.25 * w.max()]
+
+
+def concept(tracked):
+    objs = {o for t in tracked.values() if isinstance(t, list) for o in t}
+    if "tablet" in objs and "fork" not in objs:
+        return "electronic"
+    if "fork" in objs and "tablet" not in objs:
+        return "metal"
+    return "other"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--results", default="results/rq2_franka.json")
+    ap.add_argument("--out", default="results/rq2_franka_transfer")
+    a = ap.parse_args()
+    p.connect(p.DIRECT)
+    t0 = time.time()
+    tests = [load_scene(s) for s in TEST_SEEDS]
+    refs = [F.feature_matrix([F.distance_feature(o) for o in OBJECTS], env, tr) for env, tr, _ in tests]
+    # sanity: the three concepts are not the same thing in the new scenes
+    for o, c in zip(OBJECTS, np.corrcoef(np.vstack(refs).T)):
+        print(f"  corr of distance to {o} with tablet/fork/bowl: " + " ".join(f"{x:+.2f}" for x in c))
+
+    runs = json.loads(Path(a.results).read_text())
+    rows, trains = [], {}
+    for r in runs:
+        seed = r["seed"]
+        if seed not in trains:
+            layout, trajs, _, keep = E.load_candidates(seed)
+            env, tr = E.stage_env(layout, 4), trajs[keep[4]]
+            trains[seed] = (env, tr, F.true_rewards(env, tr))
+            for name, feats in REFERENCE.items():
+                ins, tr_s = transfer_scores(F.compiled(feats, env, tr), trains[seed], tests, seed)
+                rows.append({"seed": seed, "method": name, "features": [f["name"] for f in feats],
+                             "in_scene": ins, "transfer": tr_s, "tracked": {}, "concept": "-"})
+        env, tr, _ = trains[seed]
+        feats = F.compiled([{"name": n, "code": c} for n, c in r["code"].items()], env, tr)
+        ins, tr_s = transfer_scores(feats, trains[seed], tests, seed)
+        tracked = {f["name"]: tracked_objects(f, tests, refs) for f in feats
+                   if not any(w in f["name"].lower() for w in TASK_WORDS)}
+        rows.append({"seed": seed, "method": r["method"], "features": [f["name"] for f in feats],
+                     "in_scene": ins, "transfer": tr_s, "tracked": tracked, "concept": concept(tracked)})
+        print(f"seed {seed} | {r['method']:6s} | S5 {ins:.2f} | new scenes {np.mean(tr_s):.2f} | "
+              f"{concept(tracked):10s} | {tracked}")
+    Path(a.out + ".json").write_text(json.dumps(rows, indent=1))
+
+    methods = list(dict.fromkeys(x["method"] for x in rows))
+    seeds = sorted({x["seed"] for x in rows})
+    lines = ["| Method | in-scene S5 | new scenes | " + " | ".join(f"seed {s}" for s in seeds) + " |",
+             "|---|---|---|" + "---|" * len(seeds)]
+    for m in methods:
+        rm = [x for x in rows if x["method"] == m]
+        cell = {x["seed"]: x["concept"] for x in rm}
+        lines.append(f"| {m} | {np.mean([x['in_scene'] for x in rm]):.2f} | "
+                     f"{np.mean([np.mean(x['transfer']) for x in rm]):.2f} | "
+                     + " | ".join(cell.get(s, "") for s in seeds) + " |")
+    table = "\n".join(lines)
+    Path(a.out + "_table.md").write_text(table + "\n")
+    print("\n(mean normalized reward; seed columns = concept of the final feature set)\n" + table)
+    print(f"\ntime: {(time.time() - t0) / 60:.1f} min (0 API calls)")
+
+
+if __name__ == "__main__":
+    main()

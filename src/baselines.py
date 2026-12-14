@@ -8,7 +8,7 @@ import re
 
 import llm
 import prompts as P
-from flex import env_text, names, generate_feature_code, op_mask, flex_update, _same
+from flex import env_text, names, generate_feature_code, op_mask, flex_update, _same, _system
 
 
 GENERIC = {"computation", "confidence", "reasoning", "formula", "explanation", "description",
@@ -63,7 +63,7 @@ def algae_update(features, env, test_traj, instruction, history, correction, ver
 
 def mfe_update(features, env, test_traj, instruction, history, correction, verifier=None):
     log = []
-    answer = llm.chat(P.MFE_EXHAUSTIVE.format(env=env_text(env), features=names(features)), system=P.SYSTEM_2D)
+    answer = llm.chat(P.MFE_EXHAUSTIVE.format(env=env_text(env), features=names(features)), system=_system(env))
     proposed = [n for n in parse_feature_list(answer) if not any(_same(n, f["name"]) for f in features)]
     exhaustive = features + _build(proposed, features, env, test_traj, log, "MFE-LIST")
     kept = op_mask(exhaustive, env, test_traj, instruction, history, correction, log)
@@ -73,7 +73,7 @@ def mfe_update(features, env, test_traj, instruction, history, correction, verif
 def usf_update(features, env, test_traj, instruction, history, correction, verifier=None):
     log = []
     answer = llm.chat(P.USF_UPDATE.format(env=env_text(env), instruction=instruction, history=history,
-                                          correction=correction), system=P.SYSTEM_2D)
+                                          correction=correction), system=_system(env))
     new_names = parse_feature_list(answer)
     new = _build(new_names, features, env, test_traj, log, "USF")
     if not new:
