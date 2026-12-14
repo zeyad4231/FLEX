@@ -6,3 +6,4 @@ python-dotenv
 tqdm
 pybullet  # Windows: no wheel, needs VS C++ Build Tools to compile (see DEVIATIONS 20)
 xacro
+imageio-ffmpeg  # ffmpeg binary for the FR3 videos (src/franka_videos.py)

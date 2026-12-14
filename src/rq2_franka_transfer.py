@@ -117,20 +117,28 @@ def load_scene(seed):
 
 
 # ------------------------------------------------------------------ evaluation
-def transfer_scores(features, train, tests, seed):
-    """theta from the stage-5 demos, then argmax of the learned reward in each new scene."""
+def fit_stage5(features, train, seed):
+    """theta from the stage-5 demos; returns (theta, training mean, training std, in-scene R_hat)."""
     env, trajs, true_r = train
     Phi = np.stack([feature_column(f, env, trajs) for f in features], axis=1)
     theta, X = learn_theta(Phi, sample_demos(true_r, seed=seed))
-    mu, sd = Phi.mean(0), Phi.std(0)
-    in_scene = normalized_reward(true_r, plan(X, theta))
-    out = []
-    for env_t, trajs_t, r_t in tests:
-        Phi_t = np.stack([feature_column(f, env_t, trajs_t) for f in features], axis=1)
-        # a feature constant at stage 5 (e.g. its object is absent) got no weight; keep it at 0
-        X_t = np.where(sd > 1e-9, (Phi_t - mu) / np.where(sd > 1e-9, sd, 1.0), 0.0)
-        out.append(normalized_reward(r_t, int(np.argmax(X_t @ theta))))
-    return in_scene, out
+    return theta, Phi.mean(0), Phi.std(0), normalized_reward(true_r, plan(X, theta))
+
+
+def choose(features, fit, scene):
+    """Index of the candidate the learned reward picks in a new scene (no new demos)."""
+    theta, mu, sd, _ = fit
+    env_t, trajs_t, _ = scene
+    Phi_t = np.stack([feature_column(f, env_t, trajs_t) for f in features], axis=1)
+    # a feature constant at stage 5 (e.g. its object is absent) got no weight; keep it at 0
+    X_t = np.where(sd > 1e-9, (Phi_t - mu) / np.where(sd > 1e-9, sd, 1.0), 0.0)
+    return int(np.argmax(X_t @ theta))
+
+
+def transfer_scores(features, train, tests, seed):
+    """theta from the stage-5 demos, then argmax of the learned reward in each new scene."""
+    fit = fit_stage5(features, train, seed)
+    return fit[3], [normalized_reward(s[2], choose(features, fit, s)) for s in tests]
 
 
 def tracked_objects(feature, tests, refs):
