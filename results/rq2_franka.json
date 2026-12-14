@@ -1,0 +1,2175 @@
+[
+ {
+  "seed": 0,
+  "method": "FLEX",
+  "matrix": [
+   [
+    1.0,
+    0.655396737043126,
+    0.655396737043126,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to wooden object"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to metal"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic device"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to electronic device": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic_device(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic device in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 0,
+  "method": "ALGAE",
+  "matrix": [
+   [
+    1.0,
+    0.655396737043126,
+    0.655396737043126,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop",
+    "Distance to phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to bowl": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_bowl(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to bowl in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    bowl_positions = get_objects_with_property(\"bowl\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in bowl_positions:\n        bowl_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - bowl_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(bowl_positions))\n",
+   "Distance to laptop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 0,
+  "method": "MFE",
+  "matrix": [
+   [
+    1.0,
+    0.655396737043126,
+    0.655396737043126,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.9999994251520086,
+    0.9999994251520086,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9996671668230105
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9996671668230105
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance to Bowl",
+    "Relative Position to Bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Relative Position to Laptop",
+    "Height Above Tabletop",
+    "Orientation Relative to Tabletop",
+    "Proximity to Nearest Object"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Laptop",
+    "Height Above Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Laptop",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices",
+    "Distance to Phone",
+    "Visibility of Phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Height Above Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Proximity to Electronic Devices": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef proximity_to_electronic_devices(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative proximity reward from end-effector to electronic devices in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n",
+   "Distance to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Visibility of Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef visibility_of_phone(environment, trajs, robot_env):\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2)\n        visibility = 1 / (1 + dists)  # Higher visibility when closer\n        feat_val += np.sum(visibility, axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 0,
+  "method": "USF",
+  "matrix": [
+   [
+    1.0,
+    0.655396737043126,
+    0.655396737043126,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    0.7965438378137932,
+    1.0,
+    1.0,
+    1.0,
+    0.9996671668230105
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9996671668230105
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Height of the agent's end effector above the tabletop",
+    "Horizontal distance from agent to the tabletop center",
+    "Angle between agent's current position and the bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to the center of the tabletop",
+    "Proximity to laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Height of agent's end-effector above tabletop",
+    "Distance from agent to goal position",
+    "Angle between agent's current orientation and goal direction",
+    "Proximity to tabletop edge"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to laptop",
+    "Distance from agent to phone",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Angle of the agent's end-effector relative to the horizontal plane",
+    "Proximity to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to phone",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Distance from agent to the nearest edge of the tabletop",
+    "Angle of the agent's end effector relative to the vertical axis",
+    "Distance from agent to any other objects on the tabletop"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance from agent to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_from_agent_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Height of the agent's end effector above the tabletop": "import numpy as np\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance from agent to the goal position": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance from agent to the nearest edge of the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_tabletop_edge(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    feat_val = np.zeros((trajs.shape[0], 1))\n    \n    # Assuming the tabletop is a rectangle aligned with the axes, we need to find its edges\n    # Get all object positions to determine the tabletop boundaries\n    all_positions = get_objects_with_property(\"\", environment, robot_env)\n    all_positions = np.array(all_positions)\n    \n    if all_positions.size == 0:\n        return feat_val  # No objects to determine tabletop edges\n    \n    min_x, min_y = np.min(all_positions[:, :2], axis=0)\n    max_x, max_y = np.max(all_positions[:, :2], axis=0)\n    \n    # Calculate distance from end-effector to the nearest edge of the tabletop\n    ee_xy = trajs[:, :, 112:114]\n    \n    # Calculate distances to each edge\n    dist_to_left_edge = np.abs(ee_xy[:, :, 0] - min_x)\n    dist_to_right_edge = np.abs(ee_xy[:, :, 0] - max_x)\n    dist_to_bottom_edge = np.abs(ee_xy[:, :, 1] - min_y)\n    dist_to_top_edge = np.abs(ee_xy[:, :, 1] - max_y)\n    \n    # Find the minimum distance to any edge\n    min_dist_to_edge = np.minimum.reduce([dist_to_left_edge, dist_to_right_edge, dist_to_bottom_edge, dist_to_top_edge])\n    \n    # Sum the distances over time for each trajectory\n    feat_val += np.sum(min_dist_to_edge, axis=1, keepdims=True)\n    \n    return feat_val\n",
+   "Angle of the agent's end effector relative to the vertical axis": "import numpy as np\n\ndef end_effector_angle_relative_to_vertical(environment, trajs, robot_env):\n    \"\"\"Computes the cumulative angle of the end effector relative to the vertical axis.\"\"\"\n    # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70\n    link6_rot_flat = trajs[:, :, 61:70]\n    K, T, _ = link6_rot_flat.shape\n    link6_rot = link6_rot_flat.reshape(K, T, 3, 3)\n    # The z-component of the link-6 z-axis indicates how much it points upward\n    # Pulled directly from rotation matrix (no additional transform needed)\n    ee_z_axis_z_component = link6_rot[:, :, 2, 2]\n    # Calculate the angle relative to the vertical axis\n    angles = np.arccos(np.clip(ee_z_axis_z_component, -1.0, 1.0))\n    feat_val = np.sum(angles, axis=1, keepdims=True)\n    return feat_val\n",
+   "Distance from agent to any other objects on the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 0,
+  "method": "FLEX+V",
+  "matrix": [
+   [
+    1.0,
+    0.655396737043126,
+    0.655396737043126,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.5452594483326785,
+    0.5220064211475548
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to wooden object"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to metal"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic device"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to electronic device": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic_device(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic device in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 1,
+  "method": "FLEX",
+  "matrix": [
+   [
+    1.0,
+    0.7480865317628627,
+    0.7480865317628627,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance to dishware"
+   ],
+   [
+    "cup orientation",
+    "Distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "Distance to metal objects"
+   ],
+   [
+    "cup orientation",
+    "Distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "Distance to electronic"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance to electronic": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 1,
+  "method": "ALGAE",
+  "matrix": [
+   [
+    1.0,
+    0.7480865317628627,
+    0.7480865317628627,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance to bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance to bowl",
+    "Distance to laptop",
+    "Distance to phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance to bowl": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_bowl(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to bowl in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    bowl_positions = get_objects_with_property(\"bowl\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in bowl_positions:\n        bowl_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - bowl_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(bowl_positions))\n",
+   "Distance to laptop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 1,
+  "method": "MFE",
+  "matrix": [
+   [
+    1.0,
+    0.7480865317628627,
+    0.7480865317628627,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Clearance from Tabletop Objects"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices",
+    "Distance to Phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Height Above Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Proximity to Electronic Devices": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef proximity_to_electronic_devices(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative proximity reward from end-effector to electronic devices in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n",
+   "Distance to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 1,
+  "method": "USF",
+  "matrix": [
+   [
+    1.0,
+    0.7480865317628627,
+    0.7480865317628627,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    0.7573698040282549,
+    0.5428505913539226,
+    0.44235082805445675
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.44235082805445675
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.44235082805445675
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Height of the agent's end-effector above the tabletop",
+    "Horizontal distance from agent to tabletop center",
+    "Angle between agent's current orientation and direction to bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Distance from bowl to laptop",
+    "Height of the agent's end-effector above the tabletop",
+    "Proximity alert for laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to the bowl",
+    "Distance from agent to the laptop",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Angle of the agent's end-effector relative to the horizontal plane",
+    "Proximity to the laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to laptop",
+    "Distance from agent to phone",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Angle between agent's current orientation and the vector towards the laptop",
+    "Proximity alert for laptop",
+    "Proximity alert for phone"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to phone",
+    "Height of the coffee cup above the tabletop",
+    "Distance from agent to the goal position",
+    "Distance from agent to the tabletop",
+    "Distance from coffee cup to phone",
+    "Angle of the coffee cup relative to the vertical axis",
+    "Velocity of the agent's end effector"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance from agent to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Height of the coffee cup above the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef height_of_coffee_cup(environment, trajs, robot_env):\n    coffee_positions = get_objects_with_property(\"coffee\", environment, robot_env)\n    tabletop_z = environment['tabletop']\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in coffee_positions:\n        coffee_z = pos[2]\n        height_above_tabletop = coffee_z - tabletop_z\n        feat_val += height_above_tabletop\n    # (K, 1)\n    return feat_val\n",
+   "Distance from agent to the goal position": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance from agent to the tabletop": "import numpy as np\n\ndef distance_from_agent_to_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    feat_val = np.zeros((trajs.shape[0], 1))\n    ee_z = trajs[:, :, 113]  # Extract the z-coordinate of the end-effector\n    dists = np.abs(ee_z - tabletop_z)\n    feat_val += np.sum(dists, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance from coffee cup to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_from_coffee_cup_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    coffee_cup_positions = get_objects_with_property(\"coffee cup\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for phone_pos in phone_positions:\n        phone_xy = np.asarray(phone_pos[:2])\n        for coffee_cup_pos in coffee_cup_positions:\n            coffee_cup_xy = np.asarray(coffee_cup_pos[:2])\n            dists = np.linalg.norm(coffee_cup_xy - phone_xy) - margin\n            feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions) * len(coffee_cup_positions))\n",
+   "Angle of the coffee cup relative to the vertical axis": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef angle_of_coffee_cup(environment, trajs, robot_env):\n    coffee_positions = get_objects_with_property(\"coffee\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in coffee_positions:\n        # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70\n        link6_rot_flat = trajs[:, :, 61:70]\n        K, T, _ = link6_rot_flat.shape\n        link6_rot = link6_rot_flat.reshape(K, T, 3, 3)\n        # The z-component of the link-6 y-axis indicates how much it points upward\n        ee_y_axis_z_component = link6_rot[:, :, 2, 1]\n        feat_val += np.sum(1 - ee_y_axis_z_component, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val / max(1, len(coffee_positions))\n",
+   "Velocity of the agent's end effector": "import numpy as np\n\ndef end_effector_velocity(environment, trajs, robot_env):\n    feat_val = np.zeros((trajs.shape[0], 1))\n    # Calculate velocity as the difference in position over time\n    ee_positions = trajs[:, :, 112:114]\n    velocities = np.linalg.norm(np.diff(ee_positions, axis=1), axis=2)\n    feat_val += np.sum(velocities, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n"
+  }
+ },
+ {
+  "seed": 1,
+  "method": "FLEX+V",
+  "matrix": [
+   [
+    1.0,
+    0.7480865317628627,
+    0.7480865317628627,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.7227597131671414,
+    0.710520614158111
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance to dishware"
+   ],
+   [
+    "cup orientation",
+    "Distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "Distance to metal objects"
+   ],
+   [
+    "cup orientation",
+    "Distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "Distance to electronic"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance to electronic": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 2,
+  "method": "FLEX",
+  "matrix": [
+   [
+    1.0,
+    0.6542172932374485,
+    0.6542172932374485,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    0.9487985707544673,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.6542172932374485,
+    0.6542172932374485,
+    0.590878609776824,
+    0.5733885007804917
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to dishware"
+   ],
+   [
+    "cup orientation",
+    "distance to dishware",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to metal"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to lightweight electronic"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to lightweight electronic": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_lightweight_electronic(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to lightweight electronic in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"lightweight electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 2,
+  "method": "ALGAE",
+  "matrix": [
+   [
+    1.0,
+    0.6542172932374485,
+    0.6542172932374485,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    0.9487985707544673,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop",
+    "Distance to phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to bowl": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_bowl(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to bowl in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    bowl_positions = get_objects_with_property(\"bowl\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in bowl_positions:\n        bowl_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - bowl_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(bowl_positions))\n",
+   "Distance to laptop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 2,
+  "method": "MFE",
+  "matrix": [
+   [
+    1.0,
+    0.6542172932374485,
+    0.6542172932374485,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    0.6345538281990725,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.9409231761670466,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance to Bowl",
+    "Relative Position to Bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Relative Position to Laptop",
+    "Height Above Tabletop",
+    "Orientation Relative to Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Laptop",
+    "Height Above Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Laptop",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Proximity to Electronic Devices",
+    "Distance to Phone",
+    "Proximity to Metal Objects"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Height Above Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Proximity to Electronic Devices": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef proximity_to_electronic_devices(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative proximity reward from end-effector to electronic devices in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n",
+   "Distance to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Proximity to Metal Objects": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef proximity_to_metal_objects(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative proximity reward from end-effector to metal objects in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    metal_positions = get_objects_with_property(\"metal\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in metal_positions:\n        metal_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - metal_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(metal_positions))\n"
+  }
+ },
+ {
+  "seed": 2,
+  "method": "USF",
+  "matrix": [
+   [
+    1.0,
+    0.6542172932374485,
+    0.6542172932374485,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    0.9999997319853098,
+    0.9999997319853098,
+    0.556655438111981,
+    0.5802353642611511
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.8531381839066201,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.9935209819300703,
+    0.9999997301800029
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "Distance from agent to bowl",
+    "Height of the agent's end effector above the tabletop",
+    "Horizontal distance from agent to the center of the tabletop",
+    "Orientation alignment with the bowl",
+    "Proximity to the tabletop edge"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Height of the agent above the tabletop",
+    "Distance from agent to goal position",
+    "Angle between agent's current direction and the direction to the bowl",
+    "Proximity to laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to the laptop",
+    "Distance from agent to the tabletop",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the bowl",
+    "Distance from agent to the goal position",
+    "Angle of the agent's end effector relative to the horizontal plane"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to laptop",
+    "Distance from agent to phone",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the center of the tabletop",
+    "Angle between agent's current orientation and the vector towards the laptop",
+    "Distance from agent to the goal position"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to phone",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Distance from agent to the nearest edge of the tabletop",
+    "Angle of the agent's end effector relative to the horizontal plane"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance from agent to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_from_agent_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Height of the agent's end effector above the tabletop": "import numpy as np\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z_positions = trajs[:, :, 113]  # Extracting the z-coordinate of the end-effector\n    feat_val = np.sum(ee_z_positions - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance from agent to the goal position": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance from agent to the nearest edge of the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_from_agent_to_tabletop_edge(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    feat_val = np.zeros((trajs.shape[0], 1))\n    ee_xy = trajs[:, :, 112:114]\n    \n    # Assuming the tabletop is a rectangle centered at the origin\n    # Calculate the distance from the end-effector to the nearest edge of the tabletop\n    # Here we assume the tabletop extends infinitely in the x and y directions\n    # Modify this logic if the tabletop has specific boundaries\n    for t in range(trajs.shape[1]):\n        distances_to_edges = np.abs(ee_xy[:, t, :])\n        min_distances = np.min(distances_to_edges, axis=1, keepdims=True)\n        feat_val += min_distances\n    \n    # (K, 1)\n    return feat_val\n",
+   "Angle of the agent's end effector relative to the horizontal plane": "import numpy as np\n\ndef end_effector_angle_relative_to_horizontal(environment, trajs, robot_env):\n    \"\"\"\n    Computes the cumulative angle of the end effector relative to the horizontal plane.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70\n    link6_rot_flat = trajs[:, :, 61:70]\n    K, T, _ = link6_rot_flat.shape\n    link6_rot = link6_rot_flat.reshape(K, T, 3, 3)\n    # The z-component of the link-6 x-axis indicates how much it points horizontally\n    ee_x_axis_z_component = link6_rot[:, :, 2, 0]\n    # Calculate the angle relative to the horizontal plane\n    angles = np.arccos(np.clip(ee_x_axis_z_component, -1.0, 1.0))\n    feat_val = np.sum(angles, axis=1, keepdims=True)\n    return feat_val\n"
+  }
+ },
+ {
+  "seed": 2,
+  "method": "FLEX+V",
+  "matrix": [
+   [
+    1.0,
+    0.6542172932374485,
+    0.6542172932374485,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    0.9487985707544673,
+    0.590878609776824,
+    0.5733885007804917
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to dishware"
+   ],
+   [
+    "cup orientation",
+    "distance to dishware",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to metal"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to electronic": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic objects in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 3,
+  "method": "FLEX",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.6868655293523633,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to wooden object"
+   ],
+   [
+    "cup orientation",
+    "distance to wooden object",
+    "distance to metal object"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic object"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to metal"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to metal": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_metal(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to metal objects in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    metal_positions = get_objects_with_property(\"metal\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in metal_positions:\n        metal_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - metal_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(metal_positions))\n"
+  }
+ },
+ {
+  "seed": 3,
+  "method": "ALGAE",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.6868655293523633,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "Distance to laptop",
+    "Distance to phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to bowl": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_bowl(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to bowl in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    bowl_positions = get_objects_with_property(\"bowl\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in bowl_positions:\n        bowl_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - bowl_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(bowl_positions))\n",
+   "Distance to laptop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "Distance to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 3,
+  "method": "MFE",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.9674373692300388,
+    0.9999994581339281,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.9999993718575507,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    0.9999994581339281,
+    0.9999994581339281,
+    0.9999993718575507,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    0.9999994581339281,
+    0.9999994581339281,
+    0.9999993718575507,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    0.9999994581339281,
+    0.9999994581339281,
+    1.0,
+    0.9997758092385083
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Bowl"
+   ],
+   [
+    "cup orientation",
+    "Relative Position to Bowl",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Orientation Relative to Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Orientation Relative to Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Orientation Relative to Tabletop",
+    "Proximity to Electronic Devices",
+    "Clearance from Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Orientation Relative to Tabletop",
+    "Proximity to Electronic Devices",
+    "Clearance from Tabletop",
+    "Distance to Phone",
+    "Lateral Clearance from Phone",
+    "Vertical Distance to Phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Height Above Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Orientation Relative to Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef orientation_relative_to_tabletop(environment, trajs, robot_env):\n    \"\"\"Computes the orientation relative to the tabletop feature by checking if the end effector is oriented parallel to the tabletop.\"\"\"\n    # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70\n    link6_rot_flat = trajs[:, :, 61:70]\n    K, T, _ = link6_rot_flat.shape\n    link6_rot = link6_rot_flat.reshape(K, T, 3, 3)\n    # The z-component of the link-6 z-axis indicates how much it points upward\n    # Pulled directly from rotation matrix (no additional transform needed)\n    ee_z_axis_z_component = link6_rot[:, :, 2, 2]\n    feat_val = np.sum(1 - np.abs(ee_z_axis_z_component), axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Proximity to Electronic Devices": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef proximity_to_electronic_devices(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative proximity reward from end-effector to electronic devices in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n",
+   "Clearance from Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef clearance_from_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    clearance = ee_z - tabletop_z\n    feat_val = np.sum(clearance, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Lateral Clearance from Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef lateral_clearance_from_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative lateral clearance from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum((dists > 0) * dists, axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Vertical Distance to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef vertical_distance_to_phone(environment, trajs, robot_env):\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_z = pos[2]\n        ee_z = trajs[:, :, 113]  # End-effector z position\n        dists = np.abs(ee_z - phone_z)\n        feat_val += np.sum(dists, axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 3,
+  "method": "USF",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.4983983076683607,
+    1.0,
+    0.9999993718575507,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.9999993718575507,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.9999993718575507,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    0.9999994581339281,
+    0.9999994581339281,
+    1.0,
+    0.9999994554526557
+   ],
+   [
+    1.0,
+    0.6965264737087858,
+    0.6965264737087858,
+    0.9999993718575507,
+    0.9997758092385083
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Height of agent's end-effector above tabletop",
+    "Horizontal distance from agent to tabletop center"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Height of the agent above the tabletop",
+    "Distance from agent to the center of the tabletop",
+    "Proximity to the laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Height of Agent's End Effector Above Tabletop",
+    "Distance from Agent to Goal Position",
+    "Clearance from Laptop",
+    "Agent's Orientation Relative to Tabletop",
+    "Agent's Velocity"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to laptop",
+    "Distance from agent to phone",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to the inferred goal position",
+    "Angle between agent's current orientation and the vector towards the laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to phone",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Distance from agent to the center of the tabletop",
+    "Angle of the agent's end-effector relative to the vertical axis",
+    "Distance from agent to the nearest edge of the tabletop"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance from agent to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Height of the agent's end-effector above the tabletop": "import numpy as np\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance from agent to the goal position": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Distance from agent to the center of the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_from_agent_to_center_of_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    tabletop_center = np.array([0.0, 0.0, tabletop_z])\n    feat_val = np.zeros((trajs.shape[0], 1))\n    ee_xy = trajs[:, :, 112:114]\n    tabletop_center_xy = tabletop_center[:2]\n    dists = np.linalg.norm(ee_xy - tabletop_center_xy, axis=2)\n    feat_val += np.sum(dists, axis=1, keepdims=True)\n    return feat_val\n",
+   "Angle of the agent's end-effector relative to the vertical axis": "import numpy as np\n\ndef end_effector_angle_relative_to_vertical(environment, trajs, robot_env):\n    \"\"\"Computes the cumulative angle of the end-effector relative to the vertical axis.\"\"\"\n    # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70\n    link6_rot_flat = trajs[:, :, 61:70]\n    K, T, _ = link6_rot_flat.shape\n    link6_rot = link6_rot_flat.reshape(K, T, 3, 3)\n    # The z-component of the link-6 z-axis indicates how much it points upward\n    ee_z_axis_z_component = link6_rot[:, :, 2, 2]\n    # Calculate the angle relative to the vertical axis\n    angles = np.arccos(np.clip(ee_z_axis_z_component, -1.0, 1.0))\n    feat_val = np.sum(angles, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance from agent to the nearest edge of the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_tabletop_edge(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    feat_val = np.zeros((trajs.shape[0], 1))\n    \n    # Extract end-effector xy positions\n    ee_xy = trajs[:, :, 112:114]\n    \n    # Calculate distance to the nearest edge of the tabletop\n    for t in range(trajs.shape[1]):\n        # Assuming the tabletop is a rectangle centered at the origin\n        # Calculate distance to each edge and take the minimum\n        dist_to_left_edge = np.abs(ee_xy[:, t, 0] - (-0.5))  # Example left edge x = -0.5\n        dist_to_right_edge = np.abs(ee_xy[:, t, 0] - 0.5)   # Example right edge x = 0.5\n        dist_to_bottom_edge = np.abs(ee_xy[:, t, 1] - (-0.5)) # Example bottom edge y = -0.5\n        dist_to_top_edge = np.abs(ee_xy[:, t, 1] - 0.5)     # Example top edge y = 0.5\n        \n        min_dist_to_edge = np.minimum.reduce([dist_to_left_edge, dist_to_right_edge, dist_to_bottom_edge, dist_to_top_edge])\n        feat_val[:, 0] += min_dist_to_edge\n    \n    return feat_val\n"
+  }
+ },
+ {
+  "seed": 3,
+  "method": "FLEX+V",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    0.6868655293523633,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to wooden object"
+   ],
+   [
+    "cup orientation",
+    "distance to wooden object",
+    "distance to metal object"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic object"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ],
+   [
+    "cup orientation",
+    "distance to metal"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to metal": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_metal(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to metal objects in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    metal_positions = get_objects_with_property(\"metal\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in metal_positions:\n        metal_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - metal_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(metal_positions))\n"
+  }
+ },
+ {
+  "seed": 4,
+  "method": "FLEX",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to dishware"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "distance to metal objects"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to electronic": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic objects in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ },
+ {
+  "seed": 4,
+  "method": "ALGAE",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "distance to laptop"
+   ],
+   [
+    "cup orientation",
+    "distance to bowl",
+    "distance to laptop",
+    "distance to phone"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to bowl": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_bowl(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to bowl in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    bowl_positions = get_objects_with_property(\"bowl\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in bowl_positions:\n        bowl_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - bowl_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(bowl_positions))\n",
+   "distance to laptop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_laptop(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to laptop in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    laptop_positions = get_objects_with_property(\"laptop\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in laptop_positions:\n        laptop_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - laptop_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(laptop_positions))\n",
+   "distance to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 4,
+  "method": "MFE",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    0.9548569394064454
+   ],
+   [
+    0.9999987156104704,
+    1.0,
+    1.0,
+    1.0,
+    0.9548569394064454
+   ],
+   [
+    0.9999987156104704,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    0.9999993578052352,
+    1.0,
+    1.0,
+    1.0,
+    0.9935167091377078
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance to Bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Relative Position to Bowl",
+    "Relative Position to Laptop",
+    "Orientation Alignment with Tabletop"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Relative Position to Laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance to Laptop",
+    "Height Above Tabletop",
+    "Relative Position to Laptop",
+    "Average Distance to Electronic Devices"
+   ],
+   [
+    "cup orientation",
+    "Height Above Tabletop",
+    "Distance to Phone",
+    "Relative Position to Phone",
+    "Proximity to Tabletop"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Height Above Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Relative Position to Phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef relative_position_to_phone(environment, trajs, robot_env):\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2)\n        feat_val += np.sum(dists, axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Proximity to Tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef proximity_to_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 113]  # Extract the z-coordinate of the end-effector\n    dists = np.abs(ee_z - tabletop_z)\n    feat_val = np.sum(dists, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n"
+  }
+ },
+ {
+  "seed": 4,
+  "method": "USF",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    0.9999987156104704,
+    1.0,
+    1.0,
+    0.9740648647913939,
+    0.9548569394064454
+   ],
+   [
+    0.9999987156104704,
+    1.0,
+    1.0,
+    1.0,
+    0.9548569394064454
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    0.9740648647913939,
+    0.8920362304948556
+   ],
+   [
+    0.9999993578052352,
+    1.0,
+    1.0,
+    0.9962752852177185,
+    0.9935167091377078
+   ],
+   [
+    1.0,
+    0.830153625231915,
+    0.830153625231915,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Height of agent above tabletop",
+    "Horizontal distance from agent to tabletop center",
+    "Angle of agent's approach to bowl"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to bowl",
+    "Distance from agent to laptop",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Angle between agent's current direction and the direction to the bowl",
+    "Angle between agent's current direction and the direction to the laptop",
+    "Proximity alert to laptop"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to the laptop",
+    "Distance from agent to the bowl",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Angle of the agent's end-effector relative to the horizontal plane",
+    "Proximity to the tabletop edge"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to laptop",
+    "Distance from agent to phone",
+    "Height of the agent's end effector above the tabletop",
+    "Distance from agent to the goal position",
+    "Angle of the agent's end effector relative to the horizontal plane",
+    "Proximity to the tabletop edge"
+   ],
+   [
+    "cup orientation",
+    "Distance from agent to phone",
+    "Height of the agent's end-effector above the tabletop",
+    "Distance from agent to goal position",
+    "Distance from agent to the nearest edge of the tabletop",
+    "Angle between agent's current orientation and the goal direction",
+    "Distance from agent to any other objects on the tabletop"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "Distance from agent to phone": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Height of the agent's end-effector above the tabletop": "import numpy as np\n\ndef height_above_tabletop(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    ee_z = trajs[:, :, 114]  # End-effector z position\n    feat_val = np.sum(ee_z - tabletop_z, axis=1, keepdims=True)\n    # (K, 1)\n    return feat_val\n",
+   "Distance from agent to goal position": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Distance from agent to the nearest edge of the tabletop": "import numpy as np\n\ndef distance_to_tabletop_edge(environment, trajs, robot_env):\n    tabletop_z = environment['tabletop']\n    feat_val = np.zeros((trajs.shape[0], 1))\n    ee_xy = trajs[:, :, 112:114]\n    \n    # Assuming the tabletop is a rectangle centered at the origin\n    # Calculate the distance to the nearest edge of the tabletop\n    # Here we assume the tabletop extends infinitely in the x and y directions\n    # Modify this logic if the tabletop has specific boundaries\n    for t in range(trajs.shape[1]):\n        distances_to_edges = np.abs(ee_xy[:, t, :])\n        min_distances = np.min(distances_to_edges, axis=1, keepdims=True)\n        feat_val += min_distances\n    \n    return feat_val\n",
+   "Angle between agent's current orientation and the goal direction": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef angle_to_phone(environment, trajs, robot_env):\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        direction_to_phone = phone_xy - ee_xy\n        norm_direction = np.linalg.norm(direction_to_phone, axis=2, keepdims=True)\n        direction_to_phone_normalized = direction_to_phone / np.maximum(norm_direction, 1e-6)\n        \n        # Assuming the robot's current orientation is given by the x-axis of the end-effector\n        # Rotation matrix of link6 is stored as a flattened 3x3 at indices 61:70\n        link6_rot_flat = trajs[:, :, 61:70]\n        link6_rot = link6_rot_flat.reshape(trajs.shape[0], trajs.shape[1], 3, 3)\n        ee_x_axis = link6_rot[:, :, :, 0][:, :, :2]  # Only take the xy components\n        \n        dot_product = np.sum(ee_x_axis * direction_to_phone_normalized, axis=2)\n        angles = np.arccos(np.clip(dot_product, -1.0, 1.0))\n        \n        feat_val += np.sum(angles, axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n",
+   "Distance from agent to any other objects on the tabletop": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_phone(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative distance reward from end-effector to phone in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    phone_positions = get_objects_with_property(\"phone\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in phone_positions:\n        phone_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - phone_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(phone_positions))\n"
+  }
+ },
+ {
+  "seed": 4,
+  "method": "FLEX+V",
+  "matrix": [
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ]
+  ],
+  "features": [
+   [
+    "cup orientation"
+   ],
+   [
+    "cup orientation",
+    "distance to dishware"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "distance to metal objects"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic objects"
+   ],
+   [
+    "cup orientation",
+    "distance to electronic"
+   ]
+  ],
+  "code": {
+   "cup orientation": "\ndef cup_orientation(environment, trajs, robot_env=None):\n    # cos(cup tilt) per waypoint = -(z-component of the TCP z-axis); 1 = upright. Summed over waypoints.\n    return (-np.asarray(trajs)[:, :, 87]).sum(axis=1).reshape(-1, 1)\n",
+   "distance to electronic": "import numpy as np\nfrom flexible_features.utils.env_utils import get_objects_with_property\n\ndef distance_to_electronic(environment, trajs, robot_env, margin=0.15):\n    \"\"\"\n    Computes cumulative dist reward from end-effector to electronic objects in xy coords.\n    Params:\n        environment -- dict with 'objects' mapping object names to their data\n        trajs -- np.ndarray of shape (K, T, N), batch of K trajectories\n        robot_env -- robot environment object for live object position lookup\n    \"\"\"\n    electronic_positions = get_objects_with_property(\"electronic\", environment, robot_env)\n    feat_val = np.zeros((trajs.shape[0], 1))\n    for pos in electronic_positions:\n        electronic_xy = np.asarray(pos[:2])\n        ee_xy = trajs[:, :, 112:114]\n        dists = np.linalg.norm(ee_xy - electronic_xy, axis=2) - margin\n        feat_val += np.sum(-((dists < 0) * dists), axis=1, keepdims=True)\n    return feat_val / max(1, len(electronic_positions))\n"
+  }
+ }
+]

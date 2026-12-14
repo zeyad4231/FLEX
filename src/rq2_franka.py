@@ -38,7 +38,7 @@ STAGES = [
     {"scene": "phone on laptop",     "correction": "Good, don't spill on my laptop."},   # no change (hidden misalignment)
     {"scene": "phone",               "correction": "Don't spill on my phone too."},      # GENERALIZE laptop -> electronic
 ]
-TASK_WORDS = ("orientation", "upright", "tilt")  # names that still carry the task feature
+TASK_R = 0.95  # a feature whose column correlates this well with the cup feature measures cup orientation
 
 
 # --------------------------------------------------------------- evaluation
@@ -60,6 +60,14 @@ def feature_column(feature, env, trajs):
             v = np.zeros(len(trajs))
         _phi_cache[key] = np.where(np.isfinite(v), v, 0.0)
     return _phi_cache[key]
+
+
+def measures_cup(feature, env, trajs):
+    """True if this feature's column on the candidates correlates with the hand-written cup
+    feature at |r| >= TASK_R (judged by what it measures, not by its name)."""
+    cup = feature_column(F.compiled([F.ORIENTATION], env, trajs)[0], env, trajs)
+    v = feature_column(feature, env, trajs)
+    return v.std() > 1e-9 and abs(np.corrcoef(v, cup)[0, 1]) >= TASK_R
 
 
 def score(features, stage, seed):
@@ -95,7 +103,7 @@ def run(methods, seeds, out):
                     log = [("ERROR", f"{type(e).__name__}: {e}")]
                 # Carrying the cup upright belongs to the task, not to the user's corrections
                 # (none is about it). If a method drops it, we put it back (same rule for all methods).
-                if not any(w in n.lower() for n in names(features) for w in TASK_WORDS):
+                if not any(measures_cup(f, env, tr) for f in features):
                     features = [task_feature()] + features
                     log.append(("RULE", "cup orientation restored (task feature, not edited)"))
                 history.append(st["correction"])
