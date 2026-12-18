@@ -2,7 +2,8 @@
 
 A from-scratch reimplementation of **FLEX** ([Lee, Dennler, Sucholutsky & Bobu, arXiv:2610.28893](https://arxiv.org/abs/2610.28893)), a diagnosis of why a faithful reimplementation falls short of the paper's Table 1, and three changes that address the method's limitations.
 
-📄 **Report (5 pages):** [`docs/FLEX_reproduction_report.pdf`](docs/FLEX_reproduction_report.pdf)
+📄 **Report (5 pages):** [`docs/FLEX_reproduction_report.pdf`](docs/FLEX_reproduction_report.pdf)  
+🦾 **FR3 addendum (2 pages):** [`docs/addendum_fr3.pdf`](docs/addendum_fr3.pdf)  
 📝 **Every implementation choice and observation:** [`DEVIATIONS.md`](DEVIATIONS.md)  
 🎬 **Demo videos:** [below](#demo-videos)
 
@@ -20,6 +21,7 @@ A from-scratch reimplementation of **FLEX** ([Lee, Dennler, Sucholutsky & Bobu, 
 | **Transfer to new scenes** | FLEX + check **0.92** with 2.0 features vs. USF **0.78** with 7.0 features, supporting the paper's "compact, transferable" claim |
 | **Change 2: language → θ** | "Stay further / you can get closer" corrections: **0.84 → 0.99** |
 | **Change 3: feature memory** | Returning preference: **+3 points** with one demonstration, **−11 %** LLM calls |
+| **[FR3 extension](#fr3-extension-rq2-on-a-simulated-franka-arm)** | RQ2 on a simulated 7-DoF Franka arm: FLEX scores **1.00** on all stages after **2** corrections, matching the paper, but drops at stage 5 in 1 of 5 seeds |
 
 ---
 
@@ -108,6 +110,78 @@ False positives on ordinary corrections: **2 / 16** in realistic contexts, **0 /
 
 ---
 
+## FR3 extension: RQ2 on a simulated Franka arm
+
+The paper's CoffeeRobot sequence (Sec. 5.2) on a simulated **Franka Research 3** in PyBullet. The arm carries a full cup over a table; the user's true preference is to avoid electronics (laptop, phone), and the bowl is a distractor. Same FLEX code as in 2D, with the paper's Franka prompts; 5 methods × 5 seeds, GPT-4o.
+
+### Videos
+
+Click a picture to open the video. Both replay the cached GPT-4o answers (0 API calls).
+
+| FR3-1. Five corrections, seed 2 (30 s) | FR3-2. Transfer to a new scene (11 s) |
+|:---:|:---:|
+| [<img src="docs/videos/fr3_rq2_sequence.png" width="420" alt="FLEX passes over the phone at stage 5, FLEX+V goes around it">](docs/videos/fr3_rq2_sequence.mp4) | [<img src="docs/videos/fr3_transfer.png" width="420" alt="The run that learned metal passes over the tablet, the run that learned electronic avoids it">](docs/videos/fr3_transfer.mp4) |
+| FLEX vs. FLEX+V. At stage 5, FLEX renames *electronic* to *lightweight electronic*, which matches no object, and passes over the phone. FLEX+V refuses the rename. | FLEX, seed 3 vs. seed 1. The run that learned *metal* passes over the (plastic) tablet; the run that learned *electronic* avoids it. |
+
+### RQ2: five corrections, Figure 4 style
+
+<p align="center"><img src="results/rq2_franka.png" width="900" alt="Normalized reward on each of the five stages, for the feature set after each correction stage, five methods"></p>
+
+Each panel tests the feature set after stage *k* on one stage (mean ± SE, 5 seeds). As in the paper's Figure 4, FLEX scores 1.00 on every stage after two corrections. Two things differ:
+
+- **Our FLEX drops at stage 5** (0.91–0.93 on stages 2–5), because of the seed-2 rename above. FLEX+V stays at 1.00.
+- **Our baselines stay high** (final feature sets 0.96–1.00), while the paper's degrade. As in 2D, exact IRL with clean demonstrations can weight even a long feature list correctly in the scene where it was learned.
+
+The paper averages three task variants (coffee, candle, bowling ball); we ran CoffeeRobot only.
+
+### Transfer: did the method learn the right concept?
+
+In the five stages every electronic object is also metal, so *electronic* and *metal* score the same. This test (ours, not in the paper) applies each learned reward, without new demonstrations, to 10 new scenes with a **tablet** (plastic, electronic), a **fork** (metal) and a bowl.
+
+| Method | Features | Stage 5 | **New scenes** | Worst scene | Concept learned, seeds 0–4 |
+|---|---|---|---|---|---|
+| FLEX | 2.0 | .91 | .92 | .86 | electronic, electronic, other, metal, electronic |
+| ALGAE | 4.0 | 1.00 | .85 | .64 | other ×5 |
+| MFE | 5.4 | 1.00 | **.98** | .95 | electronic, electronic, other, electronic, other |
+| USF | 7.0 | 1.00 | .88 | .81 | other ×5 |
+| **FLEX+V** | 2.0 | 1.00 | .95 | .88 | electronic, electronic, electronic, metal, electronic |
+| *Reference: electronic + cup* | | 1.00 | 1.00 | 1.00 | |
+| *Reference: metal + cup* | | 1.00 | .76 | .42 | |
+| *Reference: bowl + cup* | | .76 | .85 | .64 | |
+| *Reference: cup only* | | .76 | .85 | .64 | |
+
+*Features* is the average number in the final set, cup orientation included. *Worst scene* is the lowest of the 10 scenes, averaged over seeds. MFE transfers best by score. FLEX+V finds the single concept *electronic* most often (4 of 5 seeds); its whole loss comes from seed 3, which learned *metal*, a concept its demonstrations cannot tell apart from *electronic*. MFE and FLEX+V each lose points in one seed only, so with 5 seeds the gap between them is not conclusive.
+
+### FR3 setup
+
+On top of the [normal setup](#setup):
+
+1. **PyBullet.** PyPI has no Windows wheel, so `pip` compiles it. First install the [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/downloads/) with the workload *Desktop development with C++*, then run `pip install -r requirements.txt`.
+2. **Robot model.** Download Franka's robot description into `third_party/` (ignored by git):
+   ```bash
+   git clone --depth 1 https://github.com/frankaemika/franka_description third_party/franka_description
+   ```
+3. **Check the scene.** This builds the FR3 URDF and saves one camera image:
+   ```bash
+   python src/franka_scene.py --out results/test_scene.png
+   ```
+
+### FR3 commands
+
+| Result | Command | Output | Approx. time |
+|---|---|---|---|
+| Candidate trajectories + checks | `python src/franka_env.py` | `cache/franka/` (ignored by git) | 3 min per seed, once |
+| IRL checkpoint, hand-written features | `python src/franka_irl.py` | printed | < 1 min |
+| RQ2, all 5 methods | `python src/rq2_franka.py` | `results/rq2_franka.json`, `.png` | < 1 min |
+| Transfer test | `python src/rq2_franka_transfer.py` | `results/rq2_franka_transfer.json`, `_table.md` | < 1 min, plus about 3 min per scene the first time |
+| Both videos | `python src/franka_videos.py` | `docs/videos/fr3_*.mp4` | about 10 min |
+
+Times are with cached GPT-4o answers and, after the first row, cached trajectories. From an empty LLM cache, the RQ2 run costs about **$2.20** and takes about 20 min; the other commands never call the API. For a test run of the RQ2 or transfer command, add `--out results/test`.
+
+All FR3 choices (layouts, margin, ground truth, prompt adaptations, new objects) are entries 20–30 in [`DEVIATIONS.md`](DEVIATIONS.md).
+
+---
+
 ## Setup
 
 Requires **Python 3.10+** and an OpenAI API key.
@@ -121,6 +195,8 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
+On Windows, `pybullet` needs a C++ compiler ([FR3 setup](#fr3-setup)). For the 2D experiments only, delete the `pybullet` line from `requirements.txt` first.
+
 Create a file named `.env` in the project folder (it is ignored by git):
 
 ```
@@ -130,7 +206,7 @@ FLEX_MODEL=gpt-4o
 
 Without `FLEX_MODEL`, the code defaults to `gpt-4o-mini` (cheap, for debugging). All reported numbers use `gpt-4o`.
 
-**Caching.** Every LLM answer is saved in `cache/` (keyed by model, prompt and temperature). Re-running an experiment whose answers are cached is free and gives identical results. Running everything from an empty cache costs roughly **$7** with `gpt-4o`.
+**Caching.** Every LLM answer is saved in `cache/` (keyed by model, prompt and temperature). Re-running an experiment whose answers are cached is free and gives identical results. Running all 2D experiments from an empty cache costs roughly **$7** with `gpt-4o`.
 
 ---
 
@@ -174,8 +250,9 @@ FLEX/
 ├── src/                      all code (run scripts from the main folder: python src/<script>.py)
 ├── results/                  JSON results, tables and plots from every experiment
 ├── cache/                    every GPT answer (makes re-runs free and identical)
-├── docs/                     report PDF and figures
-│   └── videos/               the three demo videos
+├── docs/                     report PDF, figures, Franka appendix prompts
+│   └── videos/               the demo videos (three 2D, two FR3)
+├── third_party/              Franka's robot description (not in git, see FR3 setup)
 ├── DEVIATIONS.md             all choices the paper leaves open, observations, changes
 ├── README.md
 └── requirements.txt
@@ -186,7 +263,7 @@ FLEX/
 | `llm.py` | Every GPT call: caching, retries, token and cost tracking |
 | `gridworld.py` | 9×9 KitchenWorld / LavaLand, object properties, all 12,870 corner-to-corner paths |
 | `irl.py` | Features, ground truth, simulated demos (Eq. 2), MaxEnt IRL (Eq. 3), normalized reward, demo-likelihood check |
-| `prompts.py` | The paper's appendix prompts, copied verbatim (two adaptations marked `ADAPTED`) |
+| `prompts.py` | The paper's appendix prompts, copied verbatim (adaptations marked `ADAPTED`) |
 | `flex.py` | ADD / GENERALIZE / MASK, sandbox for LLM-written feature code, feature memory |
 | `baselines.py` | ALGAE (add only), MFE, USF, and `FLEX+V` (FLEX + checks) |
 | `theta_language.py` | Change 2: classifies "which" vs. "how much" corrections and scales θ |
@@ -197,12 +274,19 @@ FLEX/
 | `improvement2_theta.py` | Change 2: "how much" experiment and false-positive check |
 | `diagnose_rq1.py` | Finds the over-masking runs and checks every cached MASK answer |
 | `make_videos.py` | Demo videos 1 and 2, replayed from the cache |
+| `franka_scene.py` | FR3 URDF, table and objects in PyBullet, camera image |
+| `franka_env.py` | FR3 stage layouts and candidate trajectories (IK, collision checks, cup tilts) |
+| `franka_irl.py` | FR3 ground truth, hand-written features, IRL checkpoint |
+| `rq2_franka.py` | RQ2 on the FR3: five-stage CoffeeRobot sequence |
+| `rq2_franka_transfer.py` | FR3 transfer test: tablet, fork and bowl in 10 new scenes |
+| `franka_videos.py` | The two FR3 videos, replayed from the cache |
 
 ---
 
 ## Limitations of this reproduction
 
-- The **7-DoF Franka** domain and the **user study** were not reproduced; RQ2 was rebuilt in the grid world with the same five-stage structure.
+- The **user study** was not reproduced. The **7-DoF Franka** domain was run in simulation only, for one of the paper's three tasks (CoffeeRobot), with a finite set of candidate trajectories.
+- The November report covers the 2D work only, so it still lists the Franka domain as not reproduced; the [addendum](docs/addendum_fr3.pdf) covers the FR3.
 - ALGAE is approximated as FLEX with only the ADD operation.
 - The paper does not specify ground-truth weights, demonstration noise, layouts or LavaLand's object properties; our choices are listed in `DEVIATIONS.md`.
 - The demo check is only as good as the evidence in the current scene's demonstrations, and it tests features one at a time.

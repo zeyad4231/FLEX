@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.1cm]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\setlist{nosep,leftmargin=1.3em}
+\captionsetup{font=small,labelfont=bf}
+\titlespacing*{\section}{0pt}{9pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\newcommand{\ours}[1]{\textbf{#1}}
+
+\begin{document}
+
+\begin{center}
+{\Large\bfseries Addendum: FLEX on a Simulated Franka Research 3}\\[4pt]
+Zeyad Rashwan \quad$\cdot$\quad Task for Prof.\ Ali Ayub (PaInt Lab, Concordia University) \quad$\cdot$\quad 18 December 2026\\[2pt]
+{\small Extends \emph{Reproducing FLEX: Results, a Diagnosed Failure Mode, and Three Changes} (16 November 2026)\\
+Code: \url{https://github.com/zeyad4231/FLEX} \;(FR3 choices: entries 20--30 in \texttt{DEVIATIONS.md})}
+\end{center}
+
+\section*{Summary}
+\begin{itemize}
+\item The November report listed the 7-DoF Franka sequence as its largest gap. It now runs \textbf{in simulation}: the paper's five-correction CoffeeRobot task on a Franka Research 3 (FR3) in PyBullet, with all four methods and FLEX+V (FLEX with my demonstration check).
+\item \textbf{FLEX scores 1.00 on all stages after two corrections}, as in the paper. After stage~5 its average drops to 0.94. \textbf{This comes from one seed} (a bad rename in seed~2); the other four stay at 1.00. FLEX+V refuses that rename and stays at 1.00 in every seed.
+\item In \textbf{new scenes} that separate ``electronic'' from ``metal'', MFE scores best (0.98), ahead of FLEX+V (0.95) and FLEX (0.92).
+\end{itemize}
+
+\section{Setup and main deviations}
+The arm carries a full cup across a table. The user wants it kept away from electronics (laptop, phone); a wooden bowl is a distractor. The FLEX code is the same as in 2D, with the paper's Franka prompts, GPT-4o and 5 seeds. IRL and planning need a finite set of paths, so each seed has 1,355--1,521 candidates: random paths solved with inverse kinematics, each with a maximum cup tilt of 0$^\circ$, 20$^\circ$ or 45$^\circ$, with colliding ones removed. The choices that matter most:
+\begin{itemize}
+\item \textbf{Distance margin 0.15\,m instead of 0.4\,m.} Within the FR3's reach, every path passes within 0.4\,m of every object, so nothing could be avoided.
+\item \textbf{Ground truth} (not given in the paper): weight 7 on distance to electronics and 1 on keeping the cup upright, so that both matter about equally across the candidates.
+\item \textbf{Cup orientation} is a task feature, restored if a method drops it. The paper's example reads a link-6 axis that does not follow the cup's tilt on our FR3, so the prompt uses the axis that does.
+\end{itemize}
+The FR3 runs cost about \$2.20 in total, and every result re-runs from the cache with 0 API calls.
+
+\section{RQ2: five corrections, compared with the paper's Figure 4}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{fig_fr3_rq2.pdf}
+\caption{Feature set after correction stage $k$, tested on each stage (mean over 5 seeds; the axis starts at 0.7). $\Phi^0$ is cup orientation alone. Where FLEX is hidden, it equals FLEX+V.}
+\label{fig:rq2}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lccccc}
+\toprule
+Final feature set $\Phi^5$, average over the five stages & FLEX & ALGAE & MFE & USF & \ours{FLEX+V}\\
+\midrule
+Paper (read from Fig.~4, approximate; average of 3 tasks) & 1.00 & .69 & .78 & .80 & --\\
+This work (CoffeeRobot only) & .94 & 1.00 & 1.00 & .96 & \textbf{1.00}\\
+\bottomrule
+\end{tabular}
+\caption{Normalized reward (1 = optimal). The paper averages 3 tasks; I ran CoffeeRobot only, so compare the rows with care.}
+\label{tab:rq2}
+\end{table}
+
+\textbf{What matches.} FLEX needs two corrections to score 1.00 everywhere (Fig.~\ref{fig:rq2}). ALGAE, which only adds features, stays at 0.76 on stage~5 until the correction names the phone.
+
+\textbf{What does not match.} In the paper the baselines get worse as corrections accumulate; here they do not (Table~\ref{tab:rq2}). Possible reasons are exact IRL and clean demonstrations, which can weight even a long feature list correctly in the scene where it was learned (November report, \S2.4). The scale also differs: cup orientation alone already scores 0.76--0.81 on stages 2--5, while several of the paper's curves start near 0, so differences between methods look smaller here.
+
+\section{Transfer: did the method learn the right concept?}
+In all five stages, every electronic object is also metal, so a method that learned ``metal'' scores the same as one that learned ``electronic''. I therefore added a test that is not in the paper. Each learned reward is applied, without new demonstrations, to 10 new scenes with a tablet (plastic, electronic), a fork (metal) and a bowl. The tablet and the fork are placed in the arm's way.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{lccccl}
+\toprule
+Method & Features & Stage 5 & New scenes & Worst scene & Concept learned (seeds 0--4)\\
+\midrule
+FLEX & 2.0 & .91 & .92 & .86 & electronic, electronic, other, metal, electronic\\
+ALGAE & 4.0 & 1.00 & .85 & .64 & other in all seeds\\
+MFE & 5.4 & 1.00 & \textbf{.98} & .95 & electronic, electronic, other, electronic, other\\
+USF & 7.0 & 1.00 & .88 & .81 & other in all seeds\\
+\ours{FLEX+V} & 2.0 & 1.00 & .95 & .88 & electronic, electronic, electronic, metal, electronic\\
+\midrule
+\multicolumn{6}{l}{\emph{Hand-written references}}\\
+electronic + cup & 2 & 1.00 & 1.00 & 1.00 & \\
+metal + cup & 2 & 1.00 & .76 & .42 & \\
+cup only & 1 & .76 & .85 & .64 & \\
+\bottomrule
+\end{tabular}
+\caption{Transfer test, mean over 5 seeds. \emph{Features}: average size of the final set, with cup orientation. \emph{Other}: neither concept alone, e.g.\ features tied to the phone, a feature that matches nothing, or both concepts together.}
+\label{tab:transfer}
+\end{table}
+
+\section{Findings, including what did not work}
+\begin{itemize}
+\item \textbf{MFE transfers best by score}, unlike in 2D, where FLEX+V did. It needs 5.4 features against 2.0, and FLEX+V isolates ``electronic'' in more seeds (4 against 3). MFE and FLEX+V each lose points in only one seed, so 5 seeds cannot settle which is better.
+\item \textbf{Seed 3 learned ``metal''}, in both FLEX and FLEX+V (0.76 in new scenes). The check cannot catch this: at stage~5 the phone is both metal and electronic, so the two features are identical and the demonstrations fit them equally well.
+\item \textbf{Seed 2's rename.} At stage~5 FLEX renamed ``electronic'' to ``lightweight electronic'' and fell to 0.57 on that stage. FLEX+V refused the rename because the demonstrations fit worse.
+\item \textbf{That drop is partly my implementation's doing.} My object lookup takes one property at a time, so ``lightweight electronic'' matches no object and the feature is constant. The paper gives no code for its lookup; one that combined both words would have found the phone.
+\item \textbf{ALGAE scores the same as cup orientation alone} in new scenes (0.85). Its features name the bowl, laptop and phone, so nothing it learned applies to a tablet.
+\end{itemize}
+
+\textbf{Videos} (attached, and in the repository):
+\begin{itemize}
+\item \texttt{docs/videos/fr3\_rq2\_sequence.mp4}: the five corrections in seed~2, FLEX next to FLEX+V.
+\item \texttt{docs/videos/fr3\_transfer.mp4}: one new scene. The FLEX run that learned ``metal'' passes over the tablet; the run that learned ``electronic'' goes around it.
+\end{itemize}
+
+\textbf{Limits and next step.} Simulation only, one of the paper's three tasks, simulated demonstrations and 5 seeds. The next step is demonstrations in scenes that separate ``metal'' from ``electronic'', so that the check has the evidence it lacked in seed~3.
+
+\end{document}
