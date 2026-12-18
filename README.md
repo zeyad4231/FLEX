@@ -1,11 +1,23 @@
 # Reproducing FLEX — Flexible Language-Guided Representation Editing
 
+<p align="center">
+  <a href="docs/videos/fr3_rq2_sequence.mp4"><img src="docs/videos/fr3_rq2_sequence.gif" width="640" alt="FLEX and FLEX+V on a simulated Franka arm: at stage 5 FLEX passes over the phone, FLEX+V goes around it"></a><br>
+  <b>Five corrections on a simulated Franka arm:</b> at stage 5, FLEX passes over the phone; FLEX+V (ours) goes around it.
+</p>
+
+<p align="center">
+  <a href="docs/videos/fr3_transfer.mp4"><img src="docs/videos/fr3_transfer.gif" width="640" alt="Two FLEX runs in a new scene: the one that learned metal passes over the tablet, the one that learned electronic avoids it"></a><br>
+  <b>A new scene, no new demonstrations:</b> the run that learned <i>metal</i> passes over the tablet; the run that learned <i>electronic</i> avoids it.
+</p>
+
+<p align="center"><sub>Click a GIF for the full-quality video. Details: <a href="#fr3-extension-rq2-on-a-simulated-franka-arm">FR3 extension</a>.</sub></p>
+
 A from-scratch reimplementation of **FLEX** ([Lee, Dennler, Sucholutsky & Bobu, arXiv:2610.28893](https://arxiv.org/abs/2610.28893)), a diagnosis of why a faithful reimplementation falls short of the paper's Table 1, and three changes that address the method's limitations.
 
 📄 **Report (5 pages):** [`docs/FLEX_reproduction_report.pdf`](docs/FLEX_reproduction_report.pdf)  
 🦾 **FR3 addendum (2 pages):** [`docs/addendum_fr3.pdf`](docs/addendum_fr3.pdf)  
 📝 **Every implementation choice and observation:** [`DEVIATIONS.md`](DEVIATIONS.md)  
-🎬 **Demo videos:** [below](#demo-videos)
+🎬 **2D demo videos:** [below](#demo-videos)
 
 > The official repository ([MIT-CLEAR-Lab/FLEX](https://github.com/MIT-CLEAR-Lab/FLEX)) contained no code when this work was done (12 Nov 2026), so everything here is built from the paper and its appendix prompts.
 
@@ -27,12 +39,22 @@ A from-scratch reimplementation of **FLEX** ([Lee, Dennler, Sucholutsky & Bobu, 
 
 ## Demo videos
 
-Click a picture to open the video. Videos 1 and 2 replay the RQ2 run from the report (seed 0) using the cached GPT-4o answers, so they show the real decisions of the model, not a mock-up.
+The two FR3 videos are at the top of this page; these show the 2D work. Click a GIF for the full-quality video. Videos 1 and 2 replay the RQ2 run from the report (seed 0) using the cached GPT-4o answers, so they show the real decisions of the model, not a mock-up.
 
-| 1. Five corrections in a row (45 s) | 2. Why FLEX loses the feature (31 s) | 3. The code running (56 s) |
-|:---:|:---:|:---:|
-| [<img src="docs/videos/rq2_sequence.png" width="280">](docs/videos/rq2_sequence.mp4) | [<img src="docs/videos/mask_failure.png" width="280">](docs/videos/mask_failure.mp4) | [<img src="docs/videos/code_run.png" width="280">](docs/videos/code_run.mp4) |
-| FLEX vs. FLEX+V side by side: the robot's path after each correction, the operations that ran and the normalized reward. | One correction step by step: ADD → GENERALIZE → MASK. FLEX deletes the heat-source feature; FLEX+V's demo check keeps it (LR = 39.3). | `python src/rq2_grid.py --methods FLEX --seeds 0` in VS Code: same numbers as video 1, 0 API calls, $0. |
+<p align="center">
+  <a href="docs/videos/rq2_sequence.mp4"><img src="docs/videos/rq2_sequence.gif" width="640" alt="FLEX and FLEX+V side by side in the grid world through five corrections"></a><br>
+  <b>1. Five corrections in a row (45 s):</b> FLEX vs. FLEX+V, with the path, operations and normalized reward after each one.
+</p>
+
+<p align="center">
+  <a href="docs/videos/mask_failure.mp4"><img src="docs/videos/mask_failure.gif" width="640" alt="ADD, GENERALIZE and MASK step by step: MASK deletes the heat-source feature"></a><br>
+  <b>2. Why FLEX loses the feature (31 s):</b> MASK deletes the heat-source feature; FLEX+V's demo check keeps it (LR = 39.3).
+</p>
+
+<p align="center">
+  <a href="docs/videos/code_run.mp4"><img src="docs/videos/code_run.png" width="420" alt="The RQ2 script running in VS Code"></a><br>
+  <b>3. The code running (56 s, click to play):</b> <code>rq2_grid.py</code> on seed 0 gives the same numbers as video 1, with 0 API calls.
+</p>
 
 Regenerate videos 1 and 2 with `python src/make_videos.py` (about 3 min, no API key needed; uses `ffmpeg`).
 
@@ -116,12 +138,10 @@ The paper's CoffeeRobot sequence (Sec. 5.2) on a simulated **Franka Research 3**
 
 ### Videos
 
-Click a picture to open the video. Both replay the cached GPT-4o answers (0 API calls).
+Both are at the [top of this page](#reproducing-flex--flexible-language-guided-representation-editing) and replay the cached GPT-4o answers (0 API calls).
 
-| FR3-1. Five corrections, seed 2 (30 s) | FR3-2. Transfer to a new scene (11 s) |
-|:---:|:---:|
-| [<img src="docs/videos/fr3_rq2_sequence.png" width="420" alt="FLEX passes over the phone at stage 5, FLEX+V goes around it">](docs/videos/fr3_rq2_sequence.mp4) | [<img src="docs/videos/fr3_transfer.png" width="420" alt="The run that learned metal passes over the tablet, the run that learned electronic avoids it">](docs/videos/fr3_transfer.mp4) |
-| FLEX vs. FLEX+V. At stage 5, FLEX renames *electronic* to *lightweight electronic*, which matches no object, and passes over the phone. FLEX+V refuses the rename. | FLEX, seed 3 vs. seed 1. The run that learned *metal* passes over the (plastic) tablet; the run that learned *electronic* avoids it. |
+- [**Five corrections, seed 2**](docs/videos/fr3_rq2_sequence.mp4) (30 s): at stage 5, FLEX renames *electronic* to *lightweight electronic*, which matches no object, and passes over the phone. FLEX+V refuses the rename.
+- [**Transfer to a new scene**](docs/videos/fr3_transfer.mp4) (11 s): FLEX, seed 3 vs. seed 1. The run that learned *metal* passes over the (plastic) tablet; the run that learned *electronic* avoids it.
 
 ### RQ2: five corrections, Figure 4 style
 
@@ -251,7 +271,7 @@ FLEX/
 ├── results/                  JSON results, tables and plots from every experiment
 ├── cache/                    every GPT answer (makes re-runs free and identical)
 ├── docs/                     report PDF, figures, Franka appendix prompts
-│   └── videos/               the demo videos (three 2D, two FR3)
+│   └── videos/               the demo videos (three 2D, two FR3) and their GIFs
 ├── third_party/              Franka's robot description (not in git, see FR3 setup)
 ├── DEVIATIONS.md             all choices the paper leaves open, observations, changes
 ├── README.md
@@ -280,6 +300,7 @@ FLEX/
 | `rq2_franka.py` | RQ2 on the FR3: five-stage CoffeeRobot sequence |
 | `rq2_franka_transfer.py` | FR3 transfer test: tablet, fork and bowl in 10 new scenes |
 | `franka_videos.py` | The two FR3 videos, replayed from the cache |
+| `fig_fr3_rq2.py` | Figure 1 of the FR3 addendum, from `results/rq2_franka.json` |
 
 ---
 
